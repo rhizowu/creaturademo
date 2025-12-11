@@ -2,6 +2,8 @@ const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
 const webpack = require('webpack');
+const tailwindcss = require('@tailwindcss/postcss');
+const autoprefixer = require('autoprefixer');
 
 module.exports = {
   mode: 'development',
@@ -41,8 +43,8 @@ module.exports = {
             options: {
               postcssOptions: {
                 plugins: [
-                  ['@tailwindcss/postcss', {}],
-                  ['autoprefixer', {}],
+                  tailwindcss,
+                  autoprefixer,
                 ],
               },
             },
