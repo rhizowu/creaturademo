@@ -1,7 +1,6 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Vector2 } from 'three';
-import { Torus } from '@react-three/drei';
 
 const fragmentShader = `
 uniform float uTime;
@@ -132,9 +131,10 @@ const FloatingDonut = () => {
   });
 
   return (
-    <Torus ref={meshRef} args={[0.5, 0.2, 16, 32]}>
+    <mesh ref={meshRef}>
+      <torusGeometry args={[0.5, 0.2, 16, 32]} />
       <meshStandardMaterial color="#333" roughness={0.4} metalness={0.1} />
-    </Torus>
+    </mesh>
   );
 };
 
