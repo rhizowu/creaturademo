@@ -138,7 +138,7 @@ void main() {
     
     // Create rainbow effect at the edges
     // Only show colors when we're at the edge (baseAlpha is fading out)
-    vec3 rainbowColor = hsv2rgb(vec3(hueShift, 0.8, 0.2));
+    vec3 rainbowColor = hsv2rgb(vec3(hueShift, 1.0, 0.6));
     
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
