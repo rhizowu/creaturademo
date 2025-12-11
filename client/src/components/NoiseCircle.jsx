@@ -106,40 +106,38 @@ float snoise(vec2 v){
 void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
-    // Ring parameters (radius: 0.225 = middle of 0.15 and 0.3)
+    // Ring parameters
     float radius = 0.225;
     float thickness = 0.075;
-    
-    // Blur / Softness
     float softness = 0.08;
     
-    // Chromatic Aberration Effect
-    // Offset each RGB channel slightly differently
-    float chromaticStrength = 0.04;
+    // Base SDF calculation
+    float dist = length(uv);
+    float sdf = abs(dist - radius) - thickness;
+    float baseAlpha = 1.0 - smoothstep(0.0, softness, sdf);
     
-    // Calculate SDF with offset for each color channel
-    // Red channel - offset in one direction
-    vec2 uvR = uv + vec2(chromaticStrength, 0.0);
-    float distR = length(uvR);
+    // Very subtle chromatic aberration at the edges only
+    float microChromatic = 0.008;
+    
+    // Red channel - slight offset
+    float distR = length(uv + vec2(microChromatic, 0.0));
     float sdfR = abs(distR - radius) - thickness;
     float alphaR = 1.0 - smoothstep(0.0, softness, sdfR);
     
-    // Green channel - no offset
-    float distG = length(uv);
-    float sdfG = abs(distG - radius) - thickness;
-    float alphaG = 1.0 - smoothstep(0.0, softness, sdfG);
+    // Green channel - no offset (center)
+    float alphaG = baseAlpha;
     
-    // Blue channel - offset in opposite direction
-    vec2 uvB = uv + vec2(-chromaticStrength, 0.0);
-    float distB = length(uvB);
+    // Blue channel - opposite offset
+    float distB = length(uv + vec2(-microChromatic, 0.0));
     float sdfB = abs(distB - radius) - thickness;
     float alphaB = 1.0 - smoothstep(0.0, softness, sdfB);
     
-    // Combine channels with vibrant chromatic aberration colors
-    vec3 color = vec3(alphaR * 0.2, alphaG * 0.2, alphaB * 0.2);
+    // Create subtle fringing by blending RGB channels
+    // The edge effect is more visible due to the slight alpha differences
+    vec3 color = vec3(alphaR * 0.15, alphaG * 0.15, alphaB * 0.15);
     
-    // Use the maximum alpha for overall transparency
-    float alpha = max(max(alphaR, alphaG), alphaB);
+    // Use base alpha for smoothness, but allow chromatic edge fringing
+    float alpha = baseAlpha + (max(max(alphaR, alphaG), alphaB) - baseAlpha) * 0.3;
     
     gl_FragColor = vec4(color, alpha);
 }
