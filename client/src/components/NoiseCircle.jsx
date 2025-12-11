@@ -63,7 +63,7 @@ void main() {
     // Interaction: dynamicNoise changes density
     
     float grain = mix(
-        staticGrain * 0.05,            // Resting state: very faint static
+        staticGrain * 0.2,             // Resting state: increased from 0.05 to 0.2
         dynamicNoise * 0.2 + 0.1,      // Active state: stronger, shifting density
         interaction
     );
