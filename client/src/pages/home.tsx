@@ -34,7 +34,7 @@ export default function Home() {
     >
       <div
         ref={circleRef}
-        className="w-48 h-48 rounded-full bg-white relative"
+        className="w-[512px] h-[512px] rounded-full bg-white relative"
         style={{
           // ボックスシャドウの色をグレーに変更し、広がりを調整
           boxShadow: `
