@@ -103,6 +103,13 @@ float snoise(vec2 v){
   return 130.0 * dot(m, g);
 }
 
+// HSV to RGB conversion
+vec3 hsv2rgb(vec3 c) {
+  vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+  vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+}
+
 void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
@@ -114,32 +121,32 @@ void main() {
     // Base SDF calculation
     float dist = length(uv);
     float sdf = abs(dist - radius) - thickness;
+    
+    // Create smooth edge for the main shape
     float baseAlpha = 1.0 - smoothstep(0.0, softness, sdf);
     
-    // Very subtle chromatic aberration at the edges only
-    float microChromatic = 0.008;
+    // Calculate edge distance for rainbow coloring
+    // Normalize SDF to 0-1 range for the edge area
+    float edgeDistance = smoothstep(-softness, softness, sdf);
     
-    // Red channel - slight offset
-    float distR = length(uv + vec2(microChromatic, 0.0));
-    float sdfR = abs(distR - radius) - thickness;
-    float alphaR = 1.0 - smoothstep(0.0, softness, sdfR);
+    // Angle-based hue shift creates iridescent/rainbow effect around the ring
+    float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
     
-    // Green channel - no offset (center)
-    float alphaG = baseAlpha;
+    // Combine distance and angle for hue variation
+    // When close to edge (sdf near -softness to softness), apply rainbow
+    float hueShift = angle + edgeDistance * 0.3;
     
-    // Blue channel - opposite offset
-    float distB = length(uv + vec2(-microChromatic, 0.0));
-    float sdfB = abs(distB - radius) - thickness;
-    float alphaB = 1.0 - smoothstep(0.0, softness, sdfB);
+    // Create rainbow effect at the edges
+    // Only show colors when we're at the edge (baseAlpha is fading out)
+    vec3 rainbowColor = hsv2rgb(vec3(hueShift, 0.8, 0.2));
     
-    // Create subtle fringing by blending RGB channels
-    // The edge effect is more visible due to the slight alpha differences
-    vec3 color = vec3(alphaR * 0.15, alphaG * 0.15, alphaB * 0.15);
+    // Blend: solid dark in center, rainbow at edges
+    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
     
-    // Use base alpha for smoothness, but allow chromatic edge fringing
-    float alpha = baseAlpha + (max(max(alphaR, alphaG), alphaB) - baseAlpha) * 0.3;
+    // Alpha: full at center, fade at edges
+    float alpha = baseAlpha;
     
-    gl_FragColor = vec4(color, alpha);
+    gl_FragColor = vec4(finalColor, alpha);
 }
 `;
 
