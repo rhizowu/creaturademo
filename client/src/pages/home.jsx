@@ -2,12 +2,12 @@ import { useRef, useEffect, useState } from 'react';
 import NoiseCircle from '@/components/NoiseCircle';
 
 export default function Home() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const circleRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef(null);
+  const circleRef = useRef(null);
   const [shadowOffset, setShadowOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = (e) => {
       if (!containerRef.current || !circleRef.current) return;
 
       const rect = containerRef.current.getBoundingClientRect();

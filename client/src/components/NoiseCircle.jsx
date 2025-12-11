@@ -1,6 +1,6 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Vector2, Color } from 'three';
+import { Vector2 } from 'three';
 
 const fragmentShader = `
 uniform float uTime;
@@ -83,7 +83,7 @@ void main() {
 `;
 
 const NoiseMaterial = () => {
-  const materialRef = useRef<any>(null);
+  const materialRef = useRef(null);
   
   const uniforms = useMemo(
     () => ({
