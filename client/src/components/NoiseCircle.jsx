@@ -106,28 +106,42 @@ float snoise(vec2 v){
 void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
-    // SDF for Ring
-    // length(uv) = distance from center
-    float dist = length(uv);
-    
     // Ring parameters (radius: 0.225 = middle of 0.15 and 0.3)
     float radius = 0.225;
     float thickness = 0.075;
     
-    // SDF calculation: abs(dist - radius) gives distance to the ring's line
-    float sdf = abs(dist - radius) - thickness;
-    
-    // Blur / Softness - Fixed value
+    // Blur / Softness
     float softness = 0.08;
     
-    // Render shape
-    // smoothstep from softness to 0.0 creates the alpha mask
-    float alpha = 1.0 - smoothstep(0.0, softness, sdf);
+    // Chromatic Aberration Effect
+    // Offset each RGB channel slightly differently based on time
+    float chromaticStrength = 0.015;
+    float timeShift = sin(uTime * 2.0) * 0.5 + 0.5; // Oscillate between 0 and 1
     
-    // Inner fade (optional, to make it look more ink-like)
-    // float innerGlow = smoothstep(0.5, 0.0, sdf);
+    // Calculate SDF with offset for each color channel
+    // Red channel
+    vec2 uvR = uv + vec2(cos(uTime * 0.5) * chromaticStrength, sin(uTime * 0.3) * chromaticStrength);
+    float distR = length(uvR);
+    float sdfR = abs(distR - radius) - thickness;
+    float alphaR = 1.0 - smoothstep(0.0, softness, sdfR);
     
-    vec3 color = vec3(0.1); // Dark grey/black
+    // Green channel
+    vec2 uvG = uv + vec2(cos(uTime * 0.4 + 2.0) * chromaticStrength * 0.7, sin(uTime * 0.5 + 2.0) * chromaticStrength * 0.7);
+    float distG = length(uvG);
+    float sdfG = abs(distG - radius) - thickness;
+    float alphaG = 1.0 - smoothstep(0.0, softness, sdfG);
+    
+    // Blue channel
+    vec2 uvB = uv + vec2(cos(uTime * 0.6 + 4.0) * chromaticStrength * 0.5, sin(uTime * 0.7 + 4.0) * chromaticStrength * 0.5);
+    float distB = length(uvB);
+    float sdfB = abs(distB - radius) - thickness;
+    float alphaB = 1.0 - smoothstep(0.0, softness, sdfB);
+    
+    // Combine channels with chromatic aberration colors
+    vec3 color = vec3(alphaR * 0.15, alphaG * 0.12, alphaB * 0.08);
+    
+    // Use the maximum alpha for overall transparency
+    float alpha = max(max(alphaR, alphaG), alphaB);
     
     gl_FragColor = vec4(color, alpha);
 }
