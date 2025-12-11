@@ -82,7 +82,8 @@ const vertexShader = `
 varying vec2 vUv;
 void main() {
   vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  // Use xy position directly for full screen quad in clip space
+  gl_Position = vec4(position.xy, 0.0, 1.0);
 }
 `;
 
@@ -107,49 +108,39 @@ const NoiseBackground = () => {
   });
 
   return (
-    <mesh position={[0, 0, -1]}>
-      <planeGeometry args={[4, 4]} />
+    <mesh>
+      {/* Fullscreen quad */}
+      <planeGeometry args={[2, 2]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
         uniforms={uniforms}
+        depthTest={false}
       />
     </mesh>
   );
 };
 
-const FloatingDonut = () => {
-  const meshRef = useRef(null);
-
-  useFrame((state) => {
-    if (meshRef.current) {
-      // Rotate slowly
-      meshRef.current.rotation.x = state.clock.getElapsedTime() * 0.5;
-      meshRef.current.rotation.y = state.clock.getElapsedTime() * 0.3;
-    }
-  });
-
+const FlatDonut = () => {
   return (
-    <mesh ref={meshRef}>
-      <torusGeometry args={[0.5, 0.2, 16, 32]} />
-      <meshStandardMaterial color="#333" roughness={0.4} metalness={0.1} />
+    <mesh position={[0, 0, 0.1]}>
+      {/* 2D Ring Geometry: innerRadius, outerRadius, thetaSegments */}
+      <ringGeometry args={[0.3, 0.6, 64]} />
+      <meshBasicMaterial color="#1a1a1a" />
     </mesh>
   );
 };
 
 export default function NoiseCircle() {
   return (
-    <div className="w-full h-full rounded-full overflow-hidden">
-      <Canvas camera={{ position: [0, 0, 2] }}>
-        <ambientLight intensity={1} />
-        <pointLight position={[2, 2, 2]} intensity={2} />
-        
-        {/* Background Noise */}
+    <div className="w-full h-full rounded-full overflow-hidden relative">
+      <Canvas camera={{ position: [0, 0, 1] }}>
+        {/* Background Noise (Full Screen Quad) */}
         <NoiseBackground />
         
-        {/* 3D Object */}
-        <FloatingDonut />
+        {/* 2D Flat Object */}
+        <FlatDonut />
       </Canvas>
     </div>
   );
