@@ -42,29 +42,29 @@ float snoise(vec2 v){
 void main() {
     vec2 uv = vUv;
     
-    // Convert UV to -1.0 to 1.0
+    // Convert UV to -1.0 to 1.0 for mouse distance
     vec2 pos = uv * 2.0 - 1.0;
     
     // Mouse distance (uMouse is -1 to 1)
     float dist = distance(pos, uMouse);
     
     // Interaction radius (smooth falloff)
-    float interaction = smoothstep(0.8, 0.0, dist);
+    float interaction = smoothstep(0.6, 0.0, dist);
     
-    // Static base grain (very subtle)
-    float staticGrain = snoise(uv * 500.0);
+    // Static base grain (very subtle, no time)
+    float staticGrain = snoise(uv * 800.0);
     
-    // Dynamic grain reacting to mouse
-    // Mouse interaction changes the noise scale and threshold
-    float dynamicNoise = snoise(uv * 200.0 + interaction * 5.0);
+    // Dynamic grain reacting to mouse (has time for movement)
+    // We add uTime only to this part so it "moves" when visible
+    float dynamicNoise = snoise(uv * 300.0 + uTime * 2.0 + interaction * 2.0);
     
     // Mix grains based on interaction
-    // Default: staticGrain (almost invisible or very light)
-    // Interaction: dynamicNoise changes density
+    // Resting: staticGrain (static)
+    // Active: dynamicNoise (moving)
     
     float grain = mix(
-        staticGrain * 0.2,             // Resting state
-        dynamicNoise * 0.2 + 0.1,      // Active state
+        staticGrain * 0.15,            // Resting intensity
+        dynamicNoise * 0.3 + 0.1,      // Active intensity
         interaction
     );
     
@@ -82,7 +82,7 @@ const vertexShader = `
 varying vec2 vUv;
 void main() {
   vUv = uv;
-  // Use xy position directly for full screen quad in clip space
+  // Fullscreen quad
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }
 `;
@@ -93,7 +93,7 @@ const NoiseBackground = () => {
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uMouse: { value: new Vector2(0, 0) },
+      uMouse: { value: new Vector2(9999, 9999) }, // Default far away
       uResolution: { value: new Vector2(512, 512) },
       uGrainStrength: { value: 0.5 } 
     }),
@@ -103,13 +103,13 @@ const NoiseBackground = () => {
   useFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
-      materialRef.current.uniforms.uMouse.value.lerp(state.pointer, 0.1);
+      // Interpolate mouse for smooth interaction
+      materialRef.current.uniforms.uMouse.value.lerp(state.pointer, 0.15);
     }
   });
 
   return (
     <mesh>
-      {/* Fullscreen quad */}
       <planeGeometry args={[2, 2]} />
       <shaderMaterial
         ref={materialRef}
@@ -125,8 +125,8 @@ const NoiseBackground = () => {
 const FlatDonut = () => {
   return (
     <mesh position={[0, 0, 0.1]}>
-      {/* 2D Ring Geometry: innerRadius, outerRadius, thetaSegments */}
-      <ringGeometry args={[0.3, 0.6, 64]} />
+      {/* 50% smaller: 0.15 inner, 0.3 outer */}
+      <ringGeometry args={[0.15, 0.3, 64]} />
       <meshBasicMaterial color="#1a1a1a" />
     </mesh>
   );
@@ -136,10 +136,7 @@ export default function NoiseCircle() {
   return (
     <div className="w-full h-full rounded-full overflow-hidden relative">
       <Canvas camera={{ position: [0, 0, 1] }}>
-        {/* Background Noise (Full Screen Quad) */}
         <NoiseBackground />
-        
-        {/* 2D Flat Object */}
         <FlatDonut />
       </Canvas>
     </div>
