@@ -1,6 +1,7 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Vector2 } from 'three';
+import { Torus } from '@react-three/drei';
 
 const fragmentShader = `
 uniform float uTime;
@@ -63,8 +64,8 @@ void main() {
     // Interaction: dynamicNoise changes density
     
     float grain = mix(
-        staticGrain * 0.2,             // Resting state: increased from 0.05 to 0.2
-        dynamicNoise * 0.2 + 0.1,      // Active state: stronger, shifting density
+        staticGrain * 0.2,             // Resting state
+        dynamicNoise * 0.2 + 0.1,      // Active state
         interaction
     );
     
@@ -86,7 +87,7 @@ void main() {
 }
 `;
 
-const NoiseMaterial = () => {
+const NoiseBackground = () => {
   const materialRef = useRef(null);
   
   const uniforms = useMemo(
@@ -102,30 +103,53 @@ const NoiseMaterial = () => {
   useFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
-      // state.pointer is normalized mouse coordinates (-1 to 1)
-      // We interpolate for smoothness
       materialRef.current.uniforms.uMouse.value.lerp(state.pointer, 0.1);
     }
   });
 
   return (
-    <shaderMaterial
-      ref={materialRef}
-      vertexShader={vertexShader}
-      fragmentShader={fragmentShader}
-      uniforms={uniforms}
-    />
+    <mesh position={[0, 0, -1]}>
+      <planeGeometry args={[4, 4]} />
+      <shaderMaterial
+        ref={materialRef}
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+        uniforms={uniforms}
+      />
+    </mesh>
+  );
+};
+
+const FloatingDonut = () => {
+  const meshRef = useRef(null);
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      // Rotate slowly
+      meshRef.current.rotation.x = state.clock.getElapsedTime() * 0.5;
+      meshRef.current.rotation.y = state.clock.getElapsedTime() * 0.3;
+    }
+  });
+
+  return (
+    <Torus ref={meshRef} args={[0.5, 0.2, 16, 32]}>
+      <meshStandardMaterial color="#333" roughness={0.4} metalness={0.1} />
+    </Torus>
   );
 };
 
 export default function NoiseCircle() {
   return (
     <div className="w-full h-full rounded-full overflow-hidden">
-      <Canvas camera={{ position: [0, 0, 1] }}>
-        <mesh>
-          <planeGeometry args={[2, 2]} />
-          <NoiseMaterial />
-        </mesh>
+      <Canvas camera={{ position: [0, 0, 2] }}>
+        <ambientLight intensity={1} />
+        <pointLight position={[2, 2, 2]} intensity={2} />
+        
+        {/* Background Noise */}
+        <NoiseBackground />
+        
+        {/* 3D Object */}
+        <FloatingDonut />
       </Canvas>
     </div>
   );
