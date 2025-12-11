@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
+import NoiseCircle from '@/components/NoiseCircle';
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -43,7 +44,9 @@ export default function Home() {
           `,
           transition: 'box-shadow 0.1s ease-out'
         }}
-      />
+      >
+        <NoiseCircle />
+      </div>
     </div>
   );
 }
