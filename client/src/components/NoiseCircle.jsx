@@ -117,10 +117,8 @@ void main() {
     // SDF calculation: abs(dist - radius) gives distance to the ring's line
     float sdf = abs(dist - radius) - thickness;
     
-    // Blur / Softness
-    // We vary the softness based on noise to create "partial blur"
-    float blurNoise = snoise(uv * 10.0 + uTime);
-    float softness = 0.01 + smoothstep(-1.0, 1.0, blurNoise) * 0.15; // Vary between sharp (0.01) and blurry (0.16)
+    // Blur / Softness - Fixed value
+    float softness = 0.08;
     
     // Render shape
     // smoothstep from softness to 0.0 creates the alpha mask
