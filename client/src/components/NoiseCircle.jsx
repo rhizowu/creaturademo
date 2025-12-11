@@ -106,14 +106,9 @@ float snoise(vec2 v){
 void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
-    // Distort UVs for organic bleeding
-    // The distortion changes over time and space
-    float distortion = snoise(uv * 3.0 + uTime * 0.5);
-    vec2 distortedUv = uv + distortion * 0.05;
-
     // SDF for Ring
     // length(uv) = distance from center
-    float dist = length(distortedUv);
+    float dist = length(uv);
     
     // Ring parameters (radius: 0.225 = middle of 0.15 and 0.3)
     float radius = 0.225;
