@@ -114,31 +114,29 @@ void main() {
     float softness = 0.08;
     
     // Chromatic Aberration Effect
-    // Offset each RGB channel slightly differently based on time
-    float chromaticStrength = 0.015;
-    float timeShift = sin(uTime * 2.0) * 0.5 + 0.5; // Oscillate between 0 and 1
+    // Offset each RGB channel slightly differently
+    float chromaticStrength = 0.04;
     
     // Calculate SDF with offset for each color channel
-    // Red channel
-    vec2 uvR = uv + vec2(cos(uTime * 0.5) * chromaticStrength, sin(uTime * 0.3) * chromaticStrength);
+    // Red channel - offset in one direction
+    vec2 uvR = uv + vec2(chromaticStrength, 0.0);
     float distR = length(uvR);
     float sdfR = abs(distR - radius) - thickness;
     float alphaR = 1.0 - smoothstep(0.0, softness, sdfR);
     
-    // Green channel
-    vec2 uvG = uv + vec2(cos(uTime * 0.4 + 2.0) * chromaticStrength * 0.7, sin(uTime * 0.5 + 2.0) * chromaticStrength * 0.7);
-    float distG = length(uvG);
+    // Green channel - no offset
+    float distG = length(uv);
     float sdfG = abs(distG - radius) - thickness;
     float alphaG = 1.0 - smoothstep(0.0, softness, sdfG);
     
-    // Blue channel
-    vec2 uvB = uv + vec2(cos(uTime * 0.6 + 4.0) * chromaticStrength * 0.5, sin(uTime * 0.7 + 4.0) * chromaticStrength * 0.5);
+    // Blue channel - offset in opposite direction
+    vec2 uvB = uv + vec2(-chromaticStrength, 0.0);
     float distB = length(uvB);
     float sdfB = abs(distB - radius) - thickness;
     float alphaB = 1.0 - smoothstep(0.0, softness, sdfB);
     
-    // Combine channels with chromatic aberration colors
-    vec3 color = vec3(alphaR * 0.15, alphaG * 0.12, alphaB * 0.08);
+    // Combine channels with vibrant chromatic aberration colors
+    vec3 color = vec3(alphaR * 0.2, alphaG * 0.2, alphaB * 0.2);
     
     // Use the maximum alpha for overall transparency
     float alpha = max(max(alphaR, alphaG), alphaB);
