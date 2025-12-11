@@ -16,9 +16,9 @@ export default function Home() {
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
 
-      // マウス位置から中央への相対距離を計算
-      const offsetX = (mouseX - centerX) * 0.3;
-      const offsetY = (mouseY - centerY) * 0.3;
+      // マウス位置から中央への相対距離を計算 (動きを小さくするために係数を小さく変更)
+      const offsetX = (mouseX - centerX) * 0.05;
+      const offsetY = (mouseY - centerY) * 0.05;
 
       setShadowOffset({ x: offsetX, y: offsetY });
     };
@@ -30,16 +30,16 @@ export default function Home() {
   return (
     <div
       ref={containerRef}
-      className="w-screen h-screen bg-black flex items-center justify-center overflow-hidden"
+      className="w-screen h-screen bg-white flex items-center justify-center overflow-hidden"
     >
       <div
         ref={circleRef}
         className="w-48 h-48 rounded-full bg-white relative"
         style={{
+          // ボックスシャドウの色をグレーに変更し、広がりを調整
           boxShadow: `
-            ${shadowOffset.x * 2}px ${shadowOffset.y * 2}px 40px rgba(255, 255, 255, 0.3),
-            ${shadowOffset.x * 4}px ${shadowOffset.y * 4}px 80px rgba(255, 255, 255, 0.2),
-            ${shadowOffset.x * 6}px ${shadowOffset.y * 6}px 120px rgba(255, 255, 255, 0.1)
+            ${shadowOffset.x}px ${shadowOffset.y}px 60px rgba(0, 0, 0, 0.1),
+            ${shadowOffset.x * 0.5}px ${shadowOffset.y * 0.5}px 30px rgba(0, 0, 0, 0.05)
           `,
           transition: 'box-shadow 0.1s ease-out'
         }}
