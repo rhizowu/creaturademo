@@ -227,12 +227,8 @@ const NoiseBackground = () => {
 const ShaderDonut = () => {
   const materialRef = useRef(null);
   const meshRef = useRef(null);
-  const noise2DRef = useRef(null);
   
-  // Initialize noise2D lazily
-  if (!noise2DRef.current) {
-    noise2DRef.current = createNoise2D();
-  }
+  const noise2D = useMemo(() => createNoise2D(), []);
   
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
@@ -246,9 +242,8 @@ const ShaderDonut = () => {
     }
     
     // Apply Perlin noise-based random movement to uOffset
-    if (materialRef.current && noise2DRef.current) {
+    if (materialRef.current && noise2D) {
       const time = state.clock.getElapsedTime();
-      const noise2D = noise2DRef.current;
       
       try {
         // Generate smooth random movement using Simplex Noise
