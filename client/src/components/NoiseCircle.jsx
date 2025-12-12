@@ -154,9 +154,24 @@ void main() {
     // Apply angle-based modulation to the thickness
     float outerThickness = baseThickness * (0.3 + angleThicknessWave * 0.7);
     
+    // ===== LOCAL ENLARGEMENT AT INTERSECTION POINTS =====
+    // Right side intersection: angle ≈ 0.0 (or 1.0)
+    // Top side intersection: angle ≈ 0.25
+    float distToRight = min(abs(angle - 0.0), abs(angle - 1.0));
+    float distToTop = abs(angle - 0.25);
+    
+    // Create smooth falloff cones around these points (±0.08 = ±28.8 degrees)
+    float rightMagnitude = smoothstep(0.08, 0.0, distToRight);
+    float topMagnitude = smoothstep(0.08, 0.0, distToTop);
+    float intersectionMagnitude = max(rightMagnitude, topMagnitude);
+    
+    // Enhance thickness at these specific points (up to 2.5x larger)
+    float localEnlargedThickness = outerThickness * (1.0 + intersectionMagnitude * 1.5);
+    float finalOuterThickness = mix(outerThickness, localEnlargedThickness, intersectionMagnitude);
+    
     // Calculate radius and thickness for SDF
-    float radius = innerRadius + outerThickness / 2.0;
-    float thickness = outerThickness / 2.0;
+    float radius = innerRadius + finalOuterThickness / 2.0;
+    float thickness = finalOuterThickness / 2.0;
     float softness = 0.08;
     
     // Base SDF calculation
