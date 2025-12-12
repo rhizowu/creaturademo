@@ -210,11 +210,16 @@ void main() {
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 0.5);
     
-    // Alpha: smoothly fade to 0.2 during Stage 4 (1px stage)
-    // Stage 4 is from 3.0 to 4.0, fade smoothly in/out over 0.3s before and after
-    float stage4Center = 3.5;
-    float distFromStage4 = abs(cycleTime - stage4Center);
-    float alphaMultiplier = mix(0.2, 1.0, smoothstep(0.0, 0.5, distFromStage4));
+    // Alpha: 0.2 during most of Stage 4, then quickly return to 1.0
+    // Stage 4 is 3.0-4.0, maintain 0.2 until 3.8, then quickly recover
+    float alphaMultiplier = 1.0;
+    if (cycleTime >= 3.0 && cycleTime < 3.8) {
+        alphaMultiplier = 0.2;
+    } else if (cycleTime >= 3.8 && cycleTime < 4.0) {
+        // Quick transition from 0.2 to 1.0 in 0.2 seconds
+        float transitionProgress = (cycleTime - 3.8) / 0.2;
+        alphaMultiplier = mix(0.2, 1.0, smoothstep(0.0, 1.0, transitionProgress));
+    }
     float alpha = baseAlpha * alphaMultiplier;
     
     gl_FragColor = vec4(finalColor, alpha);
