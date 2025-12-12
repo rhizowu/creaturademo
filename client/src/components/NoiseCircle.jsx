@@ -142,8 +142,8 @@ void main() {
     // Determine which cycle we're in (based on whether we're past π)
     float cycleSelector = step(3.14159, normalizedTime);
     
-    // Cycle 1: extremely thin (0.0001 to 0.12) - much wider range
-    float thickness1 = 0.0001 + wavePattern * 0.1199;
+    // Cycle 1: thin (0.0200 to 0.1199) - wider range
+    float thickness1 = 0.0200 + wavePattern * 0.0999;
     
     // Cycle 2: much thicker (0.02 to 0.15) - wider range
     float thickness2 = 0.02 + wavePattern * 0.13;
