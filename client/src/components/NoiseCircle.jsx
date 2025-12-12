@@ -197,7 +197,8 @@ void main() {
     
     // Combine distance and angle for hue variation
     // When close to edge (sdf near -softness to softness), apply rainbow
-    float hueShift = angle + edgeDistance * 0.3;
+    // Rotate 180 degrees so red appears at opposite diagonal (12px circle edge)
+    float hueShift = (angle + 0.5) + edgeDistance * 0.3;
     
     // Add noise for a rough, grainy texture at the edges
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
