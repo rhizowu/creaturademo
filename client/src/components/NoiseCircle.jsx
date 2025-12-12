@@ -115,7 +115,9 @@ void main() {
     
     // Ring parameters
     float radius = 0.225;
-    float thickness = 0.075;
+    float baseThickness = 0.075;
+    // Animate thickness: grows and shrinks slowly
+    float thickness = baseThickness + sin(uTime * 0.5) * 0.025;
     float softness = 0.08;
     
     // Base SDF calculation
