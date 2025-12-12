@@ -207,20 +207,19 @@ void main() {
     // Higher brightness (0.85) for hotter appearance, saturation at 1.0 for vivid colors
     vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.85 + edgeNoise * 0.15));
     
+    // Stage 4 color adjustment: make the donut appear as a thin, pale line
+    // When in Stage 4, desaturate and brighten the color significantly
+    if (cycleTime >= 3.0 && cycleTime < 4.0) {
+        // Convert to grayscale and brighten for a thin, pale appearance
+        float brightness = (rainbowColor.r + rainbowColor.g + rainbowColor.b) / 3.0;
+        rainbowColor = vec3(mix(brightness, 0.7, 0.6)); // Make it pale/whitish
+    }
+    
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 0.5);
     
-    // Alpha: 0.2 during most of Stage 4, then quickly return to 1.0
-    // Stage 4 is 3.0-4.0, maintain 0.2 until 3.8, then quickly recover
-    float alphaMultiplier = 1.0;
-    if (cycleTime >= 3.0 && cycleTime < 3.8) {
-        alphaMultiplier = 0.2;
-    } else if (cycleTime >= 3.8 && cycleTime < 4.0) {
-        // Quick transition from 0.2 to 1.0 in 0.2 seconds
-        float transitionProgress = (cycleTime - 3.8) / 0.2;
-        alphaMultiplier = mix(0.2, 1.0, smoothstep(0.0, 1.0, transitionProgress));
-    }
-    float alpha = baseAlpha * alphaMultiplier;
+    // Use full opacity throughout the cycle
+    float alpha = baseAlpha;
     
     gl_FragColor = vec4(finalColor, alpha);
 }
