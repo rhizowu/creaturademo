@@ -205,7 +205,7 @@ void main() {
     
     // Create rainbow effect at the edges with more vibrant, warm colors
     // Higher brightness (0.85) for hotter appearance, saturation at 1.0 for vivid colors
-    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.95 + edgeNoise * 0.15));
+    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.85 + edgeNoise * 0.15));
     
     // Stage 4 color adjustment: make the donut appear as an extremely thin, barely visible line
     float alphaMultiplier = 1.0;
@@ -215,8 +215,8 @@ void main() {
         alphaMultiplier = 0.95; // Extremely thin/transparent
     }
     
-    // Blend: solid dark in center, rainbow at edges - increased strength for more vibrant edges
-    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.2);
+    // Blend: solid dark in center, rainbow at edges
+    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 0.5);
     
     // Apply alpha with Stage 4 adjustment
     float alpha = baseAlpha * alphaMultiplier;
