@@ -136,30 +136,29 @@ void main() {
     float angleThicknessWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
     
     // Time-based four-stage thickness animation (like Creatura)
-    // Stage 1: default (30px), Stage 2: half (15px), Stage 3: default (30px), Stage 4: thin (1px)
-    float cycleTime = mod(uTime * 1.0, 4.0); // 4 stages
-    float stageIndex = floor(cycleTime);
-    float stageProgress = fract(cycleTime); // Progress within current stage (0.0 to 1.0)
-    
-    // Smooth interpolation factor (ease in/out using sine)
-    float smoothProgress = sin(stageProgress * 3.14159) * 0.5 + 0.5;
+    // Smooth continuous animation with equal intervals
+    float cycleTime = mod(uTime * 1.0, 4.0); // 4-second cycle
     
     // Thickness values for each stage
     float thick1 = 0.0586; // Stage 1: 30px
     float thick2 = 0.0293; // Stage 2: 15px
     float thick3 = 0.0586; // Stage 3: 30px
-    float thick4 = 0.0020; // Stage 4: 1px
+    float thick4 = 0.0010; // Stage 4: 0.5px (even thinner)
     
-    // Smooth transitions between stages
-    float baseThickness = thick1;
-    if (stageIndex == 0.0) {
-        baseThickness = mix(thick1, thick2, smoothProgress);
-    } else if (stageIndex == 1.0) {
-        baseThickness = mix(thick2, thick3, smoothProgress);
-    } else if (stageIndex == 2.0) {
-        baseThickness = mix(thick3, thick4, smoothProgress);
-    } else if (stageIndex == 3.0) {
-        baseThickness = mix(thick4, thick1, smoothProgress);
+    // Smooth transitions between all stages using smoothstep
+    float baseThickness;
+    if (cycleTime < 1.0) {
+        // Stage 1→2: 30px→15px
+        baseThickness = mix(thick1, thick2, smoothstep(0.0, 1.0, cycleTime));
+    } else if (cycleTime < 2.0) {
+        // Stage 2→3: 15px→30px
+        baseThickness = mix(thick2, thick3, smoothstep(1.0, 2.0, cycleTime));
+    } else if (cycleTime < 3.0) {
+        // Stage 3→4: 30px→0.5px
+        baseThickness = mix(thick3, thick4, smoothstep(2.0, 3.0, cycleTime));
+    } else {
+        // Stage 4→1: 0.5px→30px (smooth return)
+        baseThickness = mix(thick4, thick1, smoothstep(3.0, 4.0, cycleTime));
     }
     
     // Apply angle-based modulation to the thickness
