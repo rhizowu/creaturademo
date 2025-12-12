@@ -244,7 +244,7 @@ const ShaderDonut = () => {
   });
 
   return (
-    <mesh ref={meshRef} position={[0, 0, 0.1]}>
+    <mesh ref={meshRef} position={[0.55, 0.55, 0.1]}>
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}
