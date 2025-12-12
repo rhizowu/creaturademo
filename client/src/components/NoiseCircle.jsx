@@ -136,17 +136,17 @@ void main() {
     float angleThicknessWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
     
     // Time-based base thickness with two alternating cycles
-    float normalizedTime = mod(uTime * 4.5, 3.14159 * 2.0);
+    float normalizedTime = mod(uTime * 2.0, 3.14159 * 2.0);
     float wavePattern = sin(normalizedTime) * 0.5 + 0.5;
     
     // Determine which cycle we're in (based on whether we're past π)
     float cycleSelector = step(3.14159, normalizedTime);
     
-    // Cycle 1: extremely thin (0.0001 to 0.025) - almost disappears
-    float thickness1 = 0.0001 + wavePattern * 0.0249;
+    // Cycle 1: extremely thin (0.0001 to 0.055) - wider range
+    float thickness1 = 0.0001 + wavePattern * 0.0549;
     
-    // Cycle 2: much thicker (0.02 to 0.07) - clearly thicker, 200x at minimum
-    float thickness2 = 0.02 + wavePattern * 0.05;
+    // Cycle 2: much thicker (0.02 to 0.15) - wider range
+    float thickness2 = 0.02 + wavePattern * 0.13;
     
     // Select between cycles
     float baseThickness = mix(thickness1, thickness2, cycleSelector);
