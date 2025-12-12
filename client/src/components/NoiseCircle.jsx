@@ -136,25 +136,30 @@ void main() {
     float angleThicknessWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
     
     // Time-based four-stage thickness animation (like Creatura)
-    // Stage 1: default (30px), Stage 2: half (15px), Stage 3: default (30px), Stage 4: 10x (300px)
+    // Stage 1: default (30px), Stage 2: half (15px), Stage 3: default (30px), Stage 4: thin (1px)
     float cycleTime = mod(uTime * 1.0, 4.0); // 4 stages
     float stageIndex = floor(cycleTime);
     float stageProgress = fract(cycleTime); // Progress within current stage (0.0 to 1.0)
     
-    // Calculate thickness for each stage
-    float thickness1 = 0.0586; // Stage 1: 30px
-    float thickness2 = 0.0293; // Stage 2: 15px
-    float thickness3 = 0.0586; // Stage 3: 30px
-    float thickness4 = 0.5859; // Stage 4: 300px
+    // Smooth interpolation factor (ease in/out using sine)
+    float smoothProgress = sin(stageProgress * 3.14159) * 0.5 + 0.5;
     
-    // Select thickness based on stage
-    float baseThickness = thickness1;
-    if (stageIndex == 1.0) {
-        baseThickness = thickness2;
+    // Thickness values for each stage
+    float thick1 = 0.0586; // Stage 1: 30px
+    float thick2 = 0.0293; // Stage 2: 15px
+    float thick3 = 0.0586; // Stage 3: 30px
+    float thick4 = 0.0020; // Stage 4: 1px
+    
+    // Smooth transitions between stages
+    float baseThickness = thick1;
+    if (stageIndex == 0.0) {
+        baseThickness = mix(thick1, thick2, smoothProgress);
+    } else if (stageIndex == 1.0) {
+        baseThickness = mix(thick2, thick3, smoothProgress);
     } else if (stageIndex == 2.0) {
-        baseThickness = thickness3;
+        baseThickness = mix(thick3, thick4, smoothProgress);
     } else if (stageIndex == 3.0) {
-        baseThickness = thickness4;
+        baseThickness = mix(thick4, thick1, smoothProgress);
     }
     
     // Apply angle-based modulation to the thickness
