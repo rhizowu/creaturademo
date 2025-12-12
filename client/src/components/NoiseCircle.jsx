@@ -177,11 +177,31 @@ void main() {
     // Add noise for a rough, grainy texture at the edges
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
     
-    // Create rainbow effect at the edges with more vibrant, warm colors
-    // Higher brightness (0.85) for hotter appearance, saturation at 1.0 for vivid colors
-    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.85 + edgeNoise * 0.15));
+    // ===== Chromatic Aberration Effect (like Creatura) =====
+    // Calculate distance from center of the circle (0, 0)
+    float distFromCenter = length(uv);
     
-    // Blend: solid dark in center, rainbow at edges
+    // Aberration strength increases toward the edge (circle edge at ~1.0)
+    // Maximum aberration at the edge, none at center
+    float aberrationStrength = smoothstep(0.0, 1.0, distFromCenter) * 0.08;
+    
+    // Calculate hue shifts for RGB channels with different offsets
+    // Red channel: positive offset
+    float hueShiftR = hueShift + aberrationStrength * 0.3 + edgeNoise * 0.2;
+    // Green channel: no offset (reference)
+    float hueShiftG = hueShift + edgeNoise * 0.2;
+    // Blue channel: negative offset
+    float hueShiftB = hueShift - aberrationStrength * 0.3 + edgeNoise * 0.2;
+    
+    // Create color with chromatic aberration by sampling RGB at different hues
+    vec3 colorR = hsv2rgb(vec3(hueShiftR, 1.0, 0.85 + edgeNoise * 0.15));
+    vec3 colorG = hsv2rgb(vec3(hueShiftG, 1.0, 0.85 + edgeNoise * 0.15));
+    vec3 colorB = hsv2rgb(vec3(hueShiftB, 1.0, 0.85 + edgeNoise * 0.15));
+    
+    // Recombine RGB channels with aberration effect
+    vec3 rainbowColor = vec3(colorR.r, colorG.g, colorB.b);
+    
+    // Blend: solid dark in center, rainbow with aberration at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
     
     // Alpha: smooth variation from 0.1 (thin) to 1.0 (opaque)
