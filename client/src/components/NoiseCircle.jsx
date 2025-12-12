@@ -212,7 +212,7 @@ void main() {
     if (cycleTime >= 3.0 && cycleTime < 4.0) {
         // Convert to grayscale and brighten for a thin, pale appearance
         float brightness = (rainbowColor.r + rainbowColor.g + rainbowColor.b) / 3.0;
-        rainbowColor = vec3(mix(brightness, 0.7, 0.6)); // Make it pale/whitish
+        rainbowColor = vec3(mix(brightness, 0.9, 0.9)); // Much stronger: nearly white
     }
     
     // Blend: solid dark in center, rainbow at edges
