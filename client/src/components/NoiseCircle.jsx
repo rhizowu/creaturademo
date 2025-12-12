@@ -145,8 +145,8 @@ void main() {
     // Cycle 1: thin (1px to 50px) - wider range
     float thickness1 = 0.0039 + wavePattern * 0.1914;
     
-    // Cycle 2: thicker (25px to 50px)
-    float thickness2 = 0.0488 + wavePattern * 0.0489;
+    // Cycle 2: much thicker (25px to 100px)
+    float thickness2 = 0.0488 + wavePattern * 0.1462;
     
     // Select between cycles
     float baseThickness = mix(thickness1, thickness2, cycleSelector);
