@@ -118,24 +118,8 @@ void main() {
     
     // Ring parameters - huge donut with thickness animation
     float innerRadius = 0.47; // Huge inner radius (about 300% scale)
-    
-    // Time-based thickness with two alternating cycles
-    float normalizedTime = mod(uTime * 4.5, 3.14159 * 2.0);  // 0 to 2π, repeating
-    
-    // Determine which half of the animation cycle we're in
-    float cycleSelector = step(3.14159, normalizedTime);  // 0 for first half, 1 for second half
-    
-    // Create sine wave for each cycle
-    float wavePattern = sin(normalizedTime) * 0.5 + 0.5;
-    
-    // First cycle: very thin (0.001 to 0.041) - disappears almost completely
-    float thickness1 = 0.001 + wavePattern * 0.04;
-    
-    // Second cycle: thicker (0.005 to 0.041) - 5x thicker at minimum
-    float thickness2 = 0.005 + wavePattern * 0.036;
-    
-    // Select between the two cycles based on time
-    float outerThickness = mix(thickness1, thickness2, cycleSelector);
+    // Animate thickness from thick to thin
+    float outerThickness = 0.041 + sin(uTime * 4.5) * 0.029;
     
     // Calculate radius and thickness for SDF
     float radius = innerRadius + outerThickness / 2.0;
