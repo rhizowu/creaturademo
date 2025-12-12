@@ -1,10 +1,6 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Vector2 } from 'three';
-import { createNoise2D } from 'simplex-noise';
-
-// Initialize Simplex Noise at module level
-const noise2D = createNoise2D();
 
 // --- Background Noise Shader (Unchanged) ---
 const bgFragmentShader = `
@@ -242,16 +238,15 @@ const ShaderDonut = () => {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
     }
     
-    // Apply Perlin noise-based random movement to uOffset
+    // Apply smooth random movement to uOffset using sin/cos waves
     if (materialRef.current) {
       const time = state.clock.getElapsedTime();
       
-      // Generate smooth random movement using Simplex Noise
-      // Different scales/frequencies for natural motion
-      const noiseX = noise2D(time * 0.4, 0) * 0.15;  // X movement
-      const noiseY = noise2D(0, time * 0.4) * 0.15;  // Y movement
+      // Generate organic-looking movement using sine waves with different frequencies
+      const noiseX = Math.sin(time * 0.5) * 0.08 + Math.sin(time * 0.3 + 2.0) * 0.07;
+      const noiseY = Math.cos(time * 0.4) * 0.08 + Math.cos(time * 0.25 + 1.5) * 0.07;
       
-      // Base position at top-right + random offset
+      // Base position at top-right + smooth offset
       const offsetX = 0.6 + noiseX;
       const offsetY = 0.6 + noiseY;
       
