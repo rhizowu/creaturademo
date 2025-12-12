@@ -71,6 +71,18 @@ void main() {
 `;
 
 // --- Donut SDF Shader (New) ---
+const donutVertexShader = `
+uniform vec2 uOffset;
+
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  // Apply offset to position the donut at top-right
+  gl_Position = vec4(position.xy + uOffset, 0.0, 1.0);
+}
+`;
+
 const donutFragmentShader = `
 uniform float uTime;
 uniform vec2 uMouse;
@@ -216,7 +228,8 @@ const ShaderDonut = () => {
   const meshRef = useRef(null);
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
-    uMouse: { value: new Vector2(0, 0) }
+    uMouse: { value: new Vector2(0, 0) },
+    uOffset: { value: new Vector2(0.6, 0.6) }  // Position at top-right
   }), []);
 
   useFrame((state) => {
@@ -230,7 +243,7 @@ const ShaderDonut = () => {
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}
-        vertexShader={bgVertexShader} // Reusing simple vertex shader
+        vertexShader={donutVertexShader}
         fragmentShader={donutFragmentShader}
         uniforms={uniforms}
         transparent={true}
