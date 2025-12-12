@@ -169,8 +169,10 @@ void main() {
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
     
-    // Alpha: simple smooth variation from 0.1 (thin) to 1.0 (opaque)
-    float simpleWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
+    // Alpha: smooth variation from 0.1 (thin) to 1.0 (opaque)
+    // 140° position will be the thinnest point
+    float angleShifted = angle - (140.0 / 360.0);
+    float simpleWave = sin(angleShifted * 2.0 * 3.14159) * 0.5 + 0.5;
     float alpha = baseAlpha * (0.1 + simpleWave * 0.9);
     
     gl_FragColor = vec4(finalColor, alpha);
