@@ -216,7 +216,7 @@ void main() {
     }
     
     // Blend: solid dark in center, rainbow at edges
-    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 0.5);
+    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
     
     // Apply alpha with Stage 4 adjustment
     float alpha = baseAlpha * alphaMultiplier;
