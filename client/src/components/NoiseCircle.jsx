@@ -224,21 +224,10 @@ const ShaderDonut = () => {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
     }
     
-    // Position animation: random movement centered at top-right
+    // Position at top-right (where it gets cut off in the canvas)
     if (meshRef.current) {
-      const time = state.clock.getElapsedTime();
-      
-      // Large random noise-based movement (more visible)
-      const noiseX = Math.sin(time * 0.8) * 0.25 + Math.cos(time * 0.5) * 0.2;
-      const noiseY = Math.sin(time * 0.6) * 0.25 + Math.cos(time * 0.7) * 0.2;
-      
-      // Base position at top-right (where it gets cut off)
-      const baseX = 0.75;
-      const baseY = 0.75;
-      
-      // Apply random movement around the base position
-      meshRef.current.position.x = baseX + noiseX;
-      meshRef.current.position.y = baseY + noiseY;
+      meshRef.current.position.x = 0.65;
+      meshRef.current.position.y = 0.65;
       meshRef.current.position.z = 0.1;
     }
   });
