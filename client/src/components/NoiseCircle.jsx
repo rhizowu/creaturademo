@@ -3,6 +3,9 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Vector2 } from 'three';
 import { createNoise2D } from 'simplex-noise';
 
+// Initialize Simplex Noise at module level
+const noise2D = createNoise2D();
+
 // --- Background Noise Shader (Unchanged) ---
 const bgFragmentShader = `
 uniform float uTime;
@@ -228,8 +231,6 @@ const ShaderDonut = () => {
   const materialRef = useRef(null);
   const meshRef = useRef(null);
   
-  const noise2D = useMemo(() => createNoise2D(), []);
-  
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uMouse: { value: new Vector2(0, 0) },
@@ -242,23 +243,19 @@ const ShaderDonut = () => {
     }
     
     // Apply Perlin noise-based random movement to uOffset
-    if (materialRef.current && noise2D) {
+    if (materialRef.current) {
       const time = state.clock.getElapsedTime();
       
-      try {
-        // Generate smooth random movement using Simplex Noise
-        // Different scales/frequencies for natural motion
-        const noiseX = noise2D(time * 0.4, 0) * 0.15;  // X movement
-        const noiseY = noise2D(0, time * 0.4) * 0.15;  // Y movement
-        
-        // Base position at top-right + random offset
-        const offsetX = 0.6 + noiseX;
-        const offsetY = 0.6 + noiseY;
-        
-        materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
-      } catch (error) {
-        console.error('Noise calculation error:', error);
-      }
+      // Generate smooth random movement using Simplex Noise
+      // Different scales/frequencies for natural motion
+      const noiseX = noise2D(time * 0.4, 0) * 0.15;  // X movement
+      const noiseY = noise2D(0, time * 0.4) * 0.15;  // Y movement
+      
+      // Base position at top-right + random offset
+      const offsetX = 0.6 + noiseX;
+      const offsetY = 0.6 + noiseY;
+      
+      materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
     }
   });
 
