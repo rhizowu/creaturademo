@@ -227,7 +227,12 @@ const NoiseBackground = () => {
 const ShaderDonut = () => {
   const materialRef = useRef(null);
   const meshRef = useRef(null);
-  const noise2DRef = useRef(createNoise2D());
+  const noise2DRef = useRef(null);
+  
+  // Initialize noise2D lazily
+  if (!noise2DRef.current) {
+    noise2DRef.current = createNoise2D();
+  }
   
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
@@ -245,16 +250,20 @@ const ShaderDonut = () => {
       const time = state.clock.getElapsedTime();
       const noise2D = noise2DRef.current;
       
-      // Generate smooth random movement using Simplex Noise
-      // Different scales/frequencies for natural motion
-      const noiseX = noise2D(time * 0.4, 0) * 0.15;  // X movement
-      const noiseY = noise2D(0, time * 0.4) * 0.15;  // Y movement
-      
-      // Base position at top-right + random offset
-      const offsetX = 0.6 + noiseX;
-      const offsetY = 0.6 + noiseY;
-      
-      materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
+      try {
+        // Generate smooth random movement using Simplex Noise
+        // Different scales/frequencies for natural motion
+        const noiseX = noise2D(time * 0.4, 0) * 0.15;  // X movement
+        const noiseY = noise2D(0, time * 0.4) * 0.15;  // Y movement
+        
+        // Base position at top-right + random offset
+        const offsetX = 0.6 + noiseX;
+        const offsetY = 0.6 + noiseY;
+        
+        materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
+      } catch (error) {
+        console.error('Noise calculation error:', error);
+      }
     }
   });
 
