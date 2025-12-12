@@ -113,11 +113,15 @@ vec3 hsv2rgb(vec3 c) {
 void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
-    // Ring parameters
-    float radius = 0.225;
-    float baseThickness = 0.075;
-    // Animate thickness: grows and shrinks slowly
-    float thickness = baseThickness + sin(uTime * 0.5) * 0.025;
+    // Ring parameters - keep inner radius fixed
+    float innerRadius = 0.15; // Fixed inner radius
+    float baseOuterThickness = 0.15; // Total thickness from inner to outer
+    // Animate outer thickness only
+    float outerThickness = baseOuterThickness + sin(uTime * 0.7) * 0.04;
+    
+    // Calculate radius and thickness for SDF
+    float radius = innerRadius + outerThickness / 2.0;
+    float thickness = outerThickness / 2.0;
     float softness = 0.08;
     
     // Base SDF calculation
