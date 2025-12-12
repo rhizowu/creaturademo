@@ -208,7 +208,7 @@ void main() {
     vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.85 + edgeNoise * 0.15));
     
     // Blend: solid dark in center, rainbow at edges
-    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
+    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 0.5);
     
     // Alpha: smooth variation from 0.5 (thinner but more visible) to 1.0 (opaque)
     // 140° position will be the thinnest point
