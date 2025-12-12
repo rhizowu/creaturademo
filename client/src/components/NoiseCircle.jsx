@@ -210,11 +210,13 @@ void main() {
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 0.5);
     
-    // Alpha: set to 0.2 when in 1px stage (Stage 4), otherwise full opacity
-    float alphaMultiplier = 1.0;
-    if (cycleTime >= 3.0 && cycleTime < 4.0) {
-        alphaMultiplier = 0.2;
-    }
+    // Alpha: smoothly transition to 0.2 during Stage 4 (1px stage)
+    // Creates smooth fade in/out effect
+    float distToStage4Start = abs(cycleTime - 3.0);
+    float distToStage4End = abs(cycleTime - 4.0);
+    float distToStage4 = min(distToStage4Start, distToStage4End);
+    float stage4Influence = smoothstep(0.2, 0.0, distToStage4);
+    float alphaMultiplier = mix(1.0, 0.2, stage4Influence);
     float alpha = baseAlpha * alphaMultiplier;
     
     gl_FragColor = vec4(finalColor, alpha);
