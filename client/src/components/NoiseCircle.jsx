@@ -213,6 +213,7 @@ const NoiseBackground = () => {
 
 const ShaderDonut = () => {
   const materialRef = useRef(null);
+  const meshRef = useRef(null);
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uMouse: { value: new Vector2(0, 0) }
@@ -222,10 +223,28 @@ const ShaderDonut = () => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
     }
+    
+    // Position animation: random movement + drift to top-right
+    if (meshRef.current) {
+      const time = state.clock.getElapsedTime();
+      
+      // Random noise-based movement
+      const noiseX = Math.sin(time * 0.7) * 0.3 + Math.cos(time * 0.3) * 0.2;
+      const noiseY = Math.sin(time * 0.5) * 0.3 + Math.cos(time * 0.4) * 0.2;
+      
+      // Drift towards top-right (x: 0 to 0.7, y: 0 to 0.7)
+      const driftX = Math.sin(time * 0.15) * 0.35 + 0.35;
+      const driftY = Math.cos(time * 0.12) * 0.35 + 0.35;
+      
+      // Combine random movement with drift
+      meshRef.current.position.x = driftX + noiseX;
+      meshRef.current.position.y = driftY + noiseY;
+      meshRef.current.position.z = 0.1;
+    }
   });
 
   return (
-    <mesh position={[0, 0, 0.1]}>
+    <mesh ref={meshRef} position={[0, 0, 0.1]}>
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}
