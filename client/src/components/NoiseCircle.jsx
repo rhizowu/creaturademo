@@ -118,8 +118,27 @@ void main() {
     
     // Ring parameters - huge donut with thickness animation
     float innerRadius = 0.47; // Huge inner radius (about 300% scale)
-    // Animate thickness from thick to thin
-    float outerThickness = 0.041 + sin(uTime * 4.5) * 0.029;
+    
+    // Angle-based thickness with two cycles
+    float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
+    
+    // Determine which half of the circle we're in
+    float halfSelector = step(0.5, angle);  // 0 for first half, 1 for second half
+    
+    // Local angle within each half (0 to 1)
+    float localAngle = mod(angle * 2.0, 1.0);
+    
+    // Create sine wave for each cycle
+    float wavePattern = sin(localAngle * 3.14159) * 0.5 + 0.5;
+    
+    // First cycle: very thin (0.001 to 0.041)
+    float thickness1 = 0.001 + wavePattern * 0.04;
+    
+    // Second cycle: thicker (0.005 to 0.041, 5x thicker at minimum)
+    float thickness2 = 0.005 + wavePattern * 0.036;
+    
+    // Select between the two cycles based on angle
+    float outerThickness = mix(thickness1, thickness2, halfSelector);
     
     // Calculate radius and thickness for SDF
     float radius = innerRadius + outerThickness / 2.0;
@@ -137,31 +156,6 @@ void main() {
     // Normalize SDF to 0-1 range for the edge area
     float edgeDistance = smoothstep(-softness, softness, sdf);
     
-    // Angle-based hue shift creates iridescent/rainbow effect around the ring
-    float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
-    
-    // Create variable opacity with two different cycles around the ring
-    // Cycle 1 (0-180deg): opacity 0.1 to 1.0 (very thin to opaque)
-    // Cycle 2 (180-360deg): opacity 0.5 to 0.9 (thicker baseline)
-    
-    // Determine which half of the circle we're in
-    float halfSelector = step(0.5, angle);  // 0 for first half, 1 for second half
-    
-    // Local angle within each half (0 to 1)
-    float localAngle = mod(angle * 2.0, 1.0);
-    
-    // Create sine wave for each cycle
-    float wavePattern = sin(localAngle * 3.14159) * 0.5 + 0.5;
-    
-    // First cycle: 0.1 to 1.0 opacity
-    float alpha1 = 0.1 + wavePattern * 0.9;
-    
-    // Second cycle: 0.5 to 0.9 opacity (5x thicker at minimum)
-    float alpha2 = 0.5 + wavePattern * 0.4;
-    
-    // Select between the two cycles based on angle
-    float angleVariation = mix(alpha1, alpha2, halfSelector);
-    
     // Combine distance and angle for hue variation
     // When close to edge (sdf near -softness to softness), apply rainbow
     float hueShift = angle + edgeDistance * 0.3;
@@ -173,8 +167,9 @@ void main() {
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
     
-    // Alpha: use the dual-cycle variation
-    float alpha = baseAlpha * angleVariation;
+    // Alpha: simple smooth variation from 0.1 (thin) to 1.0 (opaque)
+    float simpleWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
+    float alpha = baseAlpha * (0.1 + simpleWave * 0.9);
     
     gl_FragColor = vec4(finalColor, alpha);
 }
