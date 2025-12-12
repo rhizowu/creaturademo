@@ -1,6 +1,7 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Vector2 } from 'three';
+import SimplexNoise from 'simplex-noise';
 
 // --- Background Noise Shader (Unchanged) ---
 const bgFragmentShader = `
@@ -226,6 +227,8 @@ const NoiseBackground = () => {
 const ShaderDonut = () => {
   const materialRef = useRef(null);
   const meshRef = useRef(null);
+  const simplexRef = useRef(new SimplexNoise());
+  
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uMouse: { value: new Vector2(0, 0) },
@@ -235,6 +238,23 @@ const ShaderDonut = () => {
   useFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
+    }
+    
+    // Apply Perlin noise-based random movement to uOffset
+    if (materialRef.current && simplexRef.current) {
+      const time = state.clock.getElapsedTime();
+      const simplex = simplexRef.current;
+      
+      // Generate smooth random movement using Simplex Noise
+      // Different scales/frequencies for natural motion
+      const noiseX = simplex.noise2D(time * 0.4, 0) * 0.15;  // X movement
+      const noiseY = simplex.noise2D(0, time * 0.4) * 0.15;  // Y movement
+      
+      // Base position at top-right + random offset
+      const offsetX = 0.6 + noiseX;
+      const offsetY = 0.6 + noiseY;
+      
+      materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
     }
   });
 
