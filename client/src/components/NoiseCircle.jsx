@@ -155,7 +155,7 @@ const NoiseBackground = () => {
   const uniforms = useMemo(() => ({
       uTime: { value: 0 },
       uMouse: { value: new Vector2(9999, 9999) },
-      uGrainStrength: { value: 0.5 } 
+      uGrainStrength: { value: 0.9 } 
   }), []);
 
   useFrame((state) => {
