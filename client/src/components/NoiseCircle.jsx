@@ -137,6 +137,9 @@ void main() {
     // Normalize SDF to 0-1 range for the edge area
     float edgeDistance = smoothstep(-softness, softness, sdf);
     
+    // Angle-based hue shift creates iridescent/rainbow effect around the ring
+    float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
+    
     // Combine distance and angle for hue variation
     // When close to edge (sdf near -softness to softness), apply rainbow
     float hueShift = angle + edgeDistance * 0.3;
