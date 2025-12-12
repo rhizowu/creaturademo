@@ -62,8 +62,10 @@ void main() {
 
 const bgVertexShader = `
 varying vec2 vUv;
+varying vec2 vUv_screen;
 void main() {
   vUv = uv;
+  vUv_screen = uv;
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }
 `;
@@ -74,6 +76,7 @@ uniform float uTime;
 uniform vec2 uMouse;
 
 varying vec2 vUv;
+varying vec2 vUv_screen;
 
 // Reuse simplex noise
 vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
@@ -115,8 +118,15 @@ void main() {
     
     // Ring parameters - huge donut with thickness animation
     float innerRadius = 0.47; // Huge inner radius (about 300% scale)
-    // Animate thickness from thick (0.07) to thin (0.012)
-    float outerThickness = 0.041 + sin(uTime * 4.5) * 0.029;
+    
+    // Calculate distance from mouse
+    float distFromMouse = distance(uv * 0.5 + 0.5, uMouse * 0.5 + 0.5);
+    float mouseInfluence = smoothstep(0.5, 0.0, distFromMouse);
+    
+    // Animate thickness from thick to thin, influenced by mouse
+    // Time-based animation + mouse-based modulation
+    float baseThickness = 0.041 + sin(uTime * 4.5) * 0.029;
+    float outerThickness = baseThickness * (0.6 + 0.4 * (1.0 - mouseInfluence));
     
     // Calculate radius and thickness for SDF
     float radius = innerRadius + outerThickness / 2.0;
@@ -194,6 +204,7 @@ const ShaderDonut = () => {
   useFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
+      materialRef.current.uniforms.uMouse.value.lerp(state.pointer, 0.1);
     }
   });
 
