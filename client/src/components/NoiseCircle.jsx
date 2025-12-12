@@ -118,15 +118,8 @@ void main() {
     
     // Ring parameters - huge donut with thickness animation
     float innerRadius = 0.47; // Huge inner radius (about 300% scale)
-    
-    // Calculate distance from mouse
-    float distFromMouse = distance(uv * 0.5 + 0.5, uMouse * 0.5 + 0.5);
-    float mouseInfluence = smoothstep(0.5, 0.0, distFromMouse);
-    
-    // Animate thickness from thick to thin, influenced by mouse
-    // Time-based animation + mouse-based modulation
-    float baseThickness = 0.041 + sin(uTime * 4.5) * 0.029;
-    float outerThickness = baseThickness * (0.6 + 0.4 * (1.0 - mouseInfluence));
+    // Animate thickness from thick to thin
+    float outerThickness = 0.041 + sin(uTime * 4.5) * 0.029;
     
     // Calculate radius and thickness for SDF
     float radius = innerRadius + outerThickness / 2.0;
@@ -147,6 +140,10 @@ void main() {
     // Angle-based hue shift creates iridescent/rainbow effect around the ring
     float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
     
+    // Create variable opacity around the ring - some parts are transparent
+    // Use sin wave to create natural fading in/out patterns
+    float angleVariation = sin(angle * 8.0 + uTime * 1.5) * 0.5 + 0.5;
+    
     // Combine distance and angle for hue variation
     // When close to edge (sdf near -softness to softness), apply rainbow
     float hueShift = angle + edgeDistance * 0.3;
@@ -158,8 +155,8 @@ void main() {
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
     
-    // Alpha: full at center, fade at edges
-    float alpha = baseAlpha;
+    // Alpha: modulated by angle variation - some parts are more transparent
+    float alpha = baseAlpha * (0.4 + angleVariation * 0.6);
     
     gl_FragColor = vec4(finalColor, alpha);
 }
@@ -204,7 +201,6 @@ const ShaderDonut = () => {
   useFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
-      materialRef.current.uniforms.uMouse.value.lerp(state.pointer, 0.1);
     }
   });
 
