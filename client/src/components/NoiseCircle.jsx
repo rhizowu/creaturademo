@@ -190,7 +190,33 @@ void main() {
     float simpleWave = sin(angleShifted * 2.0 * 3.14159) * 0.5 + 0.5;
     float alpha = baseAlpha * (0.1 + simpleWave * 0.9);
     
-    gl_FragColor = vec4(finalColor, alpha);
+    // ===== Distance-based Bloom Effect (like Creatura) =====
+    // Circle center is at (0, 0), radius extends to ~1.0
+    float distFromCenter = length(uv);
+    
+    // Bloom intensifies as we get closer to the edge (distFromCenter > 0.7)
+    // Creates a "bleeding" effect at the circle boundary
+    float bloomInner = 0.7;  // Where bloom starts
+    float bloomOuter = 1.0;  // Circle edge
+    float bloomFactor = smoothstep(bloomInner, bloomOuter, distFromCenter);
+    
+    // Add outer glow that increases toward the edge
+    float outerGlow = bloomFactor * 0.4;
+    
+    // Add bloom softness - the closer to edge, the softer/more blurred
+    float bloomSoftness = softness + bloomFactor * 0.15;
+    
+    // Recalculate with bloom-adjusted softness for edges
+    float bloomSdf = abs(dist - radius) - thickness;
+    float bloomAlpha = 1.0 - smoothstep(0.0, bloomSoftness, bloomSdf);
+    
+    // Blend bloom effect with base alpha
+    alpha = mix(alpha, bloomAlpha * (0.1 + simpleWave * 0.9), bloomFactor * 0.6);
+    
+    // Add subtle bloom glow to the color at the edges
+    finalColor += rainbowColor * outerGlow;
+    
+    gl_FragColor = vec4(finalColor, alpha + outerGlow * 0.3);
 }
 `;
 
