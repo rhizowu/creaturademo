@@ -154,8 +154,17 @@ void main() {
     // Apply angle-based modulation to the thickness
     float outerThickness = baseThickness * (0.3 + angleThicknessWave * 0.7);
     
+    // Calculate distance from center for edge effects
+    float distFromCenter = length(uv);
+    
+    // ===== RADIAL SCALING EFFECT =====
+    // Scale the donut radius based on distance from center
+    // At center: 1.0x, at edge (1.0): 2.0x larger
+    float radiusScale = 1.0 + smoothstep(0.0, 1.0, distFromCenter) * 1.0;
+    
     // Calculate radius and thickness for SDF
-    float radius = innerRadius + outerThickness / 2.0;
+    float baseRadius = innerRadius + outerThickness / 2.0;
+    float radius = baseRadius * radiusScale;
     float thickness = outerThickness / 2.0;
     float softness = 0.08;
     
@@ -178,12 +187,9 @@ void main() {
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
     
     // ===== Chromatic Aberration Effect (like Creatura) =====
-    // Calculate distance from center of the circle (0, 0)
-    float distFromCenter = length(uv);
-    
     // Aberration strength increases toward the edge (circle edge at ~1.0)
     // Maximum aberration at the edge, none at center
-    float aberrationStrength = smoothstep(0.0, 1.0, distFromCenter) * 0.08;
+    float aberrationStrength = smoothstep(0.0, 1.0, distFromCenter) * 0.4;
     
     // Calculate hue shifts for RGB channels with different offsets
     // Red channel: positive offset
