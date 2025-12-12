@@ -238,15 +238,16 @@ const ShaderDonut = () => {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
     }
     
-    // Apply smooth random movement to uOffset using sin/cos waves
+    // Apply jerky movement with small range to uOffset
     if (materialRef.current) {
       const time = state.clock.getElapsedTime();
       
-      // Generate organic-looking movement using sine waves with different frequencies
-      const noiseX = Math.sin(time * 0.5) * 0.08 + Math.sin(time * 0.3 + 2.0) * 0.07;
-      const noiseY = Math.cos(time * 0.4) * 0.08 + Math.cos(time * 0.25 + 1.5) * 0.07;
+      // Create stepped/jerky movement by quantizing time, then add small variations
+      const stepTime = Math.floor(time * 2) * 0.5; // Updates every 0.5 seconds
+      const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
+      const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
       
-      // Base position at top-right + smooth offset
+      // Base position at top-right + small jerky offset
       const offsetX = 0.6 + noiseX;
       const offsetY = 0.6 + noiseY;
       
