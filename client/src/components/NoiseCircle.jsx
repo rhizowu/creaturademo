@@ -141,9 +141,9 @@ void main() {
     float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
     
     // Create variable opacity around the ring - some parts are very transparent
-    // Use sin wave to create natural fading in/out patterns
+    // Based on angle only (no time animation)
     // This allows the background noise particles to show through
-    float angleVariation = sin(angle * 8.0 + uTime * 1.5) * 0.5 + 0.5;
+    float angleVariation = sin(angle * 8.0) * 0.5 + 0.5;
     
     // Combine distance and angle for hue variation
     // When close to edge (sdf near -softness to softness), apply rainbow
