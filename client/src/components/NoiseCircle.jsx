@@ -135,21 +135,27 @@ void main() {
     float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
     float angleThicknessWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
     
-    // Time-based base thickness with two alternating cycles
-    float normalizedTime = mod(uTime * 2.0, 3.14159 * 2.0);
-    float wavePattern = sin(normalizedTime) * 0.5 + 0.5;
+    // Time-based four-stage thickness animation (like Creatura)
+    // Stage 1: default (30px), Stage 2: half (15px), Stage 3: default (30px), Stage 4: 10x (300px)
+    float cycleTime = mod(uTime * 1.0, 4.0); // 4 stages
+    float stageIndex = floor(cycleTime);
+    float stageProgress = fract(cycleTime); // Progress within current stage (0.0 to 1.0)
     
-    // Determine which cycle we're in (based on whether we're past π)
-    float cycleSelector = step(3.14159, normalizedTime);
+    // Calculate thickness for each stage
+    float thickness1 = 0.0586; // Stage 1: 30px
+    float thickness2 = 0.0293; // Stage 2: 15px
+    float thickness3 = 0.0586; // Stage 3: 30px
+    float thickness4 = 0.5859; // Stage 4: 300px
     
-    // Cycle 1: thin (1px to 50px) - wider range
-    float thickness1 = 0.0039 + wavePattern * 0.1914;
-    
-    // Cycle 2: much thicker (25px to 100px)
-    float thickness2 = 0.0488 + wavePattern * 0.1462;
-    
-    // Select between cycles
-    float baseThickness = mix(thickness1, thickness2, cycleSelector);
+    // Select thickness based on stage
+    float baseThickness = thickness1;
+    if (stageIndex == 1.0) {
+        baseThickness = thickness2;
+    } else if (stageIndex == 2.0) {
+        baseThickness = thickness3;
+    } else if (stageIndex == 3.0) {
+        baseThickness = thickness4;
+    }
     
     // Apply angle-based modulation to the thickness
     float outerThickness = baseThickness * (0.3 + angleThicknessWave * 0.7);
