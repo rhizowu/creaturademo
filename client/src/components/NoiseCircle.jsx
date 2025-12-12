@@ -210,9 +210,8 @@ void main() {
     // Stage 4 color adjustment: make the donut appear as a thin, pale line
     // When in Stage 4, desaturate and brighten the color significantly
     if (cycleTime >= 3.0 && cycleTime < 4.0) {
-        // Convert to grayscale and brighten for a thin, pale appearance
-        float brightness = (rainbowColor.r + rainbowColor.g + rainbowColor.b) / 3.0;
-        rainbowColor = vec3(mix(brightness, 0.9, 0.9)); // Much stronger: nearly white
+        // Make it pure white or nearly invisible
+        rainbowColor = vec3(0.98); // Almost pure white
     }
     
     // Blend: solid dark in center, rainbow at edges
