@@ -224,21 +224,21 @@ const ShaderDonut = () => {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
     }
     
-    // Position animation: random movement + drift to top-right
+    // Position animation: random movement centered at top-right
     if (meshRef.current) {
       const time = state.clock.getElapsedTime();
       
-      // Random noise-based movement
-      const noiseX = Math.sin(time * 0.7) * 0.3 + Math.cos(time * 0.3) * 0.2;
-      const noiseY = Math.sin(time * 0.5) * 0.3 + Math.cos(time * 0.4) * 0.2;
+      // Large random noise-based movement (more visible)
+      const noiseX = Math.sin(time * 0.8) * 0.25 + Math.cos(time * 0.5) * 0.2;
+      const noiseY = Math.sin(time * 0.6) * 0.25 + Math.cos(time * 0.7) * 0.2;
       
-      // Drift towards top-right (x: 0 to 0.7, y: 0 to 0.7)
-      const driftX = Math.sin(time * 0.15) * 0.35 + 0.35;
-      const driftY = Math.cos(time * 0.12) * 0.35 + 0.35;
+      // Base position at top-right (where it gets cut off)
+      const baseX = 0.75;
+      const baseY = 0.75;
       
-      // Combine random movement with drift
-      meshRef.current.position.x = driftX + noiseX;
-      meshRef.current.position.y = driftY + noiseY;
+      // Apply random movement around the base position
+      meshRef.current.position.x = baseX + noiseX;
+      meshRef.current.position.y = baseY + noiseY;
       meshRef.current.position.z = 0.1;
     }
   });
