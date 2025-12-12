@@ -207,11 +207,10 @@ void main() {
     // Higher brightness (0.87) for hotter appearance, saturation at 1.0 for vivid colors
     vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.87 + edgeNoise * 0.15));
     
-    // Stage 4 color adjustment: make the donut appear as an extremely thin, barely visible line
+    // Stage 4 color adjustment: keep rainbow colors but make transparent
     float alphaMultiplier = 1.0;
     if (cycleTime >= 3.0 && cycleTime < 4.0) {
-        // Make it nearly invisible - very light color with low opacity
-        rainbowColor = vec3(0.95); // Almost white
+        // Keep the rainbow color, only adjust transparency
         alphaMultiplier = 0.96; // Extremely thin/transparent
     }
     
