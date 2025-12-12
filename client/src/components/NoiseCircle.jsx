@@ -160,13 +160,13 @@ void main() {
     float distToRight = min(abs(angle - 0.0), abs(angle - 1.0));
     float distToTop = abs(angle - 0.25);
     
-    // Create smooth falloff cones around these points (±0.08 = ±28.8 degrees)
-    float rightMagnitude = smoothstep(0.08, 0.0, distToRight);
-    float topMagnitude = smoothstep(0.08, 0.0, distToTop);
+    // Create smooth falloff cones around these points (±0.25 = wider range)
+    float rightMagnitude = smoothstep(0.25, 0.0, distToRight);
+    float topMagnitude = smoothstep(0.25, 0.0, distToTop);
     float intersectionMagnitude = max(rightMagnitude, topMagnitude);
     
-    // Enhance thickness at these specific points (up to 2.5x larger)
-    float localEnlargedThickness = outerThickness * (1.0 + intersectionMagnitude * 1.5);
+    // Enhance thickness at these specific points (up to 3.5x larger)
+    float localEnlargedThickness = outerThickness * (1.0 + intersectionMagnitude * 2.5);
     float finalOuterThickness = mix(outerThickness, localEnlargedThickness, intersectionMagnitude);
     
     // Calculate radius and thickness for SDF
