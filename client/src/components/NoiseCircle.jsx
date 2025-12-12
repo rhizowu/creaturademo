@@ -223,17 +223,10 @@ const ShaderDonut = () => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
     }
-    
-    // Position at top-right (where it gets cut off in the canvas)
-    if (meshRef.current) {
-      meshRef.current.position.x = 0.65;
-      meshRef.current.position.y = 0.65;
-      meshRef.current.position.z = 0.1;
-    }
   });
 
   return (
-    <mesh ref={meshRef} position={[0.55, 0.55, 0.1]}>
+    <mesh ref={meshRef} position={[0.8, 0.8, 0.1]}>
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}
