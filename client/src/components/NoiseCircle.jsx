@@ -140,10 +140,10 @@ void main() {
     // Angle-based hue shift creates iridescent/rainbow effect around the ring
     float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
     
-    // Create variable opacity around the ring - some parts are very transparent
+    // Create variable opacity around the ring - smooth single wave pattern
     // Based on angle only (no time animation)
     // This allows the background noise particles to show through
-    float angleVariation = sin(angle * 8.0) * 0.5 + 0.5;
+    float angleVariation = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
     
     // Combine distance and angle for hue variation
     // When close to edge (sdf near -softness to softness), apply rainbow
@@ -156,10 +156,9 @@ void main() {
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
     
-    // Alpha: modulated by angle variation - some parts are more transparent
-    // Min: 0.2 (20% opacity = 80% transparent), Max: 0.7 (70% opacity)
-    // This lets the background noise particles show through significantly
-    float alpha = baseAlpha * (0.2 + angleVariation * 0.5);
+    // Alpha: smooth variation from 0.1 (thin) to 1.0 (opaque)
+    // Creates one smooth wave around the circle without hard edges
+    float alpha = baseAlpha * (0.1 + angleVariation * 0.9);
     
     gl_FragColor = vec4(finalColor, alpha);
 }
