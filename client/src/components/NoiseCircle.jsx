@@ -131,20 +131,6 @@ void main() {
     // Ring parameters - huge donut with thickness animation
     float innerRadius = 0.47; // Huge inner radius (about 300% scale)
     
-    // Calculate distance from center for chromatic aberration (like Creatura)
-    float distFromCenter = length(uv);
-    
-    // ===== CREATURA-STYLE CHROMATIC ABERRATION =====
-    // Intensity increases with distance, using sqrt for smooth progression
-    float aberrationIntensity = sqrt(distFromCenter / 1.4142); // Normalized by diagonal
-    
-    // Calculate offset strength for RGB channels (like Creatura's approach)
-    // Maximum offset at edge of circle (distFromCenter ~= 1.4142)
-    float maxOffsetStrength = 0.25; // Controls how far RGB channels shift
-    float offsetR = maxOffsetStrength * aberrationIntensity;
-    float offsetB = -maxOffsetStrength * aberrationIntensity;
-    float offsetG = 0.0; // Green stays in center (reference)
-    
     // Angle-based thickness modulation (position along the ring)
     float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
     float angleThicknessWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
@@ -168,65 +154,40 @@ void main() {
     // Apply angle-based modulation to the thickness
     float outerThickness = baseThickness * (0.3 + angleThicknessWave * 0.7);
     
-    // ===== CHROMATIC ABERRATION: COMPUTE THREE SEPARATE SDF EVALUATIONS =====
+    // Calculate radius and thickness for SDF
+    float radius = innerRadius + outerThickness / 2.0;
+    float thickness = outerThickness / 2.0;
     float softness = 0.08;
-    float radiusBase = innerRadius + outerThickness / 2.0;
-    float thicknessValue = outerThickness / 2.0;
     
-    // Red channel: offset position toward outer edge
-    vec2 uvR = uv * (1.0 + offsetR * 0.1);
-    float distR = length(uvR);
-    float radiusR = radiusBase * (1.0 + offsetR * 0.05);
-    float sdfR = abs(distR - radiusR) - thicknessValue;
+    // Base SDF calculation
+    float dist = length(uv);
+    float sdf = abs(dist - radius) - thickness;
     
-    // Green channel: no offset (reference)
-    float distG = length(uv);
-    float sdfG = abs(distG - radiusBase) - thicknessValue;
+    // Create smooth edge for the main shape
+    float baseAlpha = 1.0 - smoothstep(0.0, softness, sdf);
     
-    // Blue channel: offset position toward inner center
-    vec2 uvB = uv * (1.0 + offsetB * 0.1);
-    float distB = length(uvB);
-    float radiusB = radiusBase * (1.0 + offsetB * 0.05);
-    float sdfB = abs(distB - radiusB) - thicknessValue;
+    // Calculate edge distance for rainbow coloring
+    // Normalize SDF to 0-1 range for the edge area
+    float edgeDistance = smoothstep(-softness, softness, sdf);
     
-    // Create alpha for each channel with aberration
-    float alphaR = 1.0 - smoothstep(0.0, softness, sdfR);
-    float alphaG = 1.0 - smoothstep(0.0, softness, sdfG);
-    float alphaB = 1.0 - smoothstep(0.0, softness, sdfB);
-    
-    // Edge distance for coloring
-    float edgeDistanceG = smoothstep(-softness, softness, sdfG);
+    // Combine distance and angle for hue variation
+    // When close to edge (sdf near -softness to softness), apply rainbow
+    float hueShift = angle + edgeDistance * 0.3;
     
     // Add noise for a rough, grainy texture at the edges
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
     
-    // Combine distance and angle for hue variation
-    float hueShift = angle + edgeDistanceG * 0.3;
+    // Create rainbow effect at the edges with more vibrant, warm colors
+    // Higher brightness (0.85) for hotter appearance, saturation at 1.0 for vivid colors
+    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.85 + edgeNoise * 0.15));
     
-    // Create rainbow color (Green reference)
-    vec3 rainbowColor = hsv2rgb(vec3(hueShift, 1.0, 0.85 + edgeNoise * 0.15));
-    
-    // Apply hue shifts for Red and Blue aberration
-    vec3 rainbowColorR = hsv2rgb(vec3(hueShift + 0.15, 1.0, 0.85 + edgeNoise * 0.15)); // Red shift
-    vec3 rainbowColorB = hsv2rgb(vec3(hueShift - 0.15, 1.0, 0.85 + edgeNoise * 0.15)); // Blue shift
-    
-    // Extract channel colors
-    float rChannel = rainbowColorR.r * alphaR;
-    float gChannel = rainbowColor.g * alphaG;
-    float bChannel = rainbowColorB.b * alphaB;
-    
-    // Blend colors: solid dark in center, rainbow with aberration at edges
-    vec3 finalColor = vec3(
-        mix(0.1, rChannel, edgeDistanceG * (1.0 - alphaG) + 0.3),
-        mix(0.1, gChannel, edgeDistanceG * (1.0 - alphaG) + 0.3),
-        mix(0.1, bChannel, edgeDistanceG * (1.0 - alphaG) + 0.3)
-    );
+    // Blend: solid dark in center, rainbow at edges
+    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
     
     // Alpha: smooth variation from 0.5 (thinner but more visible) to 1.0 (opaque)
     // 140° position will be the thinnest point
     float angleShifted = angle - (140.0 / 360.0);
     float simpleWave = sin(angleShifted * 2.0 * 3.14159) * 0.5 + 0.5;
-    float baseAlpha = 1.0 - smoothstep(0.0, softness, sdfG);
     float alpha = baseAlpha * (0.5 + simpleWave * 0.5);
     
     gl_FragColor = vec4(finalColor, alpha);
