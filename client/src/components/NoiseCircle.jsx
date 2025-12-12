@@ -210,11 +210,12 @@ void main() {
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 0.5);
     
-    // Alpha: smooth variation from 0.5 (thinner but more visible) to 1.0 (opaque)
-    // 140° position will be the thinnest point
-    float angleShifted = angle - (140.0 / 360.0);
-    float simpleWave = sin(angleShifted * 2.0 * 3.14159) * 0.5 + 0.5;
-    float alpha = baseAlpha * (0.5 + simpleWave * 0.5);
+    // Alpha: set to 0.2 when in 1px stage (Stage 4), otherwise full opacity
+    float alphaMultiplier = 1.0;
+    if (cycleTime >= 3.0 && cycleTime < 4.0) {
+        alphaMultiplier = 0.2;
+    }
+    float alpha = baseAlpha * alphaMultiplier;
     
     gl_FragColor = vec4(finalColor, alpha);
 }
