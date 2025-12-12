@@ -66,7 +66,7 @@ varying vec2 vUv_screen;
 void main() {
   vUv = uv;
   vUv_screen = uv;
-  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+  gl_Position = vec4(position.xy, 0.0, 1.0);
 }
 `;
 
@@ -226,7 +226,7 @@ const ShaderDonut = () => {
   });
 
   return (
-    <mesh ref={meshRef} position={[0.8, 0.8, 0.1]}>
+    <mesh ref={meshRef} position={[0, 0, 0.1]}>
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}
