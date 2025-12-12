@@ -175,8 +175,8 @@ void main() {
     float topMagnitude = smoothstep(0.1, 0.0, distToTop);
     float intersectionMagnitude = max(rightMagnitude, topMagnitude);
     
-    // Enhance thickness at these specific points (up to 2x larger)
-    float localEnlargedThickness = outerThickness * (1.0 + intersectionMagnitude * 1.0);
+    // Enhance thickness at these specific points (up to 1.5x larger)
+    float localEnlargedThickness = outerThickness * (1.0 + intersectionMagnitude * 0.5);
     float finalOuterThickness = mix(outerThickness, localEnlargedThickness, intersectionMagnitude);
     
     // Calculate radius and thickness for SDF
