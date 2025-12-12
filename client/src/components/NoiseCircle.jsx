@@ -162,9 +162,12 @@ void main() {
     // When close to edge (sdf near -softness to softness), apply rainbow
     float hueShift = angle + edgeDistance * 0.3;
     
-    // Create rainbow effect at the edges
-    // Only show colors when we're at the edge (baseAlpha is fading out)
-    vec3 rainbowColor = hsv2rgb(vec3(hueShift, 1.0, 0.6));
+    // Add noise for a rough, grainy texture at the edges
+    float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
+    
+    // Create rainbow effect at the edges with more vibrant, warm colors
+    // Higher brightness (0.85) for hotter appearance, saturation at 1.0 for vivid colors
+    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.85 + edgeNoise * 0.15));
     
     // Blend: solid dark in center, rainbow at edges
     vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha));
