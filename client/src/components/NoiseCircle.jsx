@@ -212,7 +212,7 @@ void main() {
     if (cycleTime >= 3.0 && cycleTime < 4.0) {
         // Make it nearly invisible - very light color with low opacity
         rainbowColor = vec3(0.95); // Almost white
-        alphaMultiplier = 0.95; // Extremely thin/transparent
+        alphaMultiplier = 0.96; // Extremely thin/transparent
     }
     
     // Blend: solid dark in center, rainbow at edges
