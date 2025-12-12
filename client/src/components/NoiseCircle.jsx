@@ -118,8 +118,29 @@ void main() {
     
     // Ring parameters - huge donut with thickness animation
     float innerRadius = 0.47; // Huge inner radius (about 300% scale)
-    // Animate thickness from thick to thin
-    float outerThickness = 0.041 + sin(uTime * 4.5) * 0.029;
+    
+    // Angle-based thickness modulation (position along the ring)
+    float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
+    float angleThicknessWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
+    
+    // Time-based base thickness with two alternating cycles
+    float normalizedTime = mod(uTime * 4.5, 3.14159 * 2.0);
+    float wavePattern = sin(normalizedTime) * 0.5 + 0.5;
+    
+    // Determine which cycle we're in (based on whether we're past π)
+    float cycleSelector = step(3.14159, normalizedTime);
+    
+    // Cycle 1: very thin (0.001 to 0.041)
+    float thickness1 = 0.001 + wavePattern * 0.04;
+    
+    // Cycle 2: thicker (0.005 to 0.041, 5x thicker at minimum)
+    float thickness2 = 0.005 + wavePattern * 0.036;
+    
+    // Select between cycles
+    float baseThickness = mix(thickness1, thickness2, cycleSelector);
+    
+    // Apply angle-based modulation to the thickness
+    float outerThickness = baseThickness * (0.3 + angleThicknessWave * 0.7);
     
     // Calculate radius and thickness for SDF
     float radius = innerRadius + outerThickness / 2.0;
@@ -136,9 +157,6 @@ void main() {
     // Calculate edge distance for rainbow coloring
     // Normalize SDF to 0-1 range for the edge area
     float edgeDistance = smoothstep(-softness, softness, sdf);
-    
-    // Angle-based hue shift creates iridescent/rainbow effect around the ring
-    float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
     
     // Combine distance and angle for hue variation
     // When close to edge (sdf near -softness to softness), apply rainbow
