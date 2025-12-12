@@ -113,11 +113,11 @@ vec3 hsv2rgb(vec3 c) {
 void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
-    // Ring parameters - thin donut with larger inner radius
-    float innerRadius = 0.19; // Larger inner radius for thin donut
-    float baseOuterThickness = 0.07; // Thinner outer ring
-    // Animate outer thickness only - faster speed
-    float outerThickness = baseOuterThickness + sin(uTime * 1.2) * 0.025;
+    // Ring parameters - very large, ultra-thin donut
+    float innerRadius = 0.32; // Much larger inner radius
+    float baseOuterThickness = 0.012; // Ultra-thin outer ring
+    // Animate outer thickness only - much faster speed
+    float outerThickness = baseOuterThickness + sin(uTime * 2.8) * 0.008;
     
     // Calculate radius and thickness for SDF
     float radius = innerRadius + outerThickness / 2.0;
