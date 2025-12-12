@@ -170,9 +170,9 @@ void main() {
     float distToRight = min(abs(angle - 0.0), abs(angle - 1.0));
     float distToTop = abs(angle - 0.25);
     
-    // Create smooth falloff cones around these points (±0.5 range)
-    float rightMagnitude = smoothstep(0.5, 0.0, distToRight);
-    float topMagnitude = smoothstep(0.5, 0.0, distToTop);
+    // Create smooth falloff cones around these points (±0.05 range)
+    float rightMagnitude = smoothstep(0.05, 0.0, distToRight);
+    float topMagnitude = smoothstep(0.05, 0.0, distToTop);
     float intersectionMagnitude = max(rightMagnitude, topMagnitude);
     
     // Enhance thickness at these specific points (up to 2x larger)
