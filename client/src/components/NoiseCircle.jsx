@@ -178,7 +178,7 @@ void main() {
     // Create flare/trumpet effect: expand outward with angle-based modulation
     // This creates a spreading effect as the donut approaches the circle edge
     float flareExpansion = intersectionMagnitude * 0.05; // Radial expansion outward
-    float flarethickness = intersectionMagnitude * 0.2; // Thickness increase (up to 1.2x)
+    float flarethickness = intersectionMagnitude * 0.05; // Thickness increase (up to 1.05x)
     
     float localEnlargedThickness = outerThickness * (1.0 + flarethickness);
     float finalOuterThickness = mix(outerThickness, localEnlargedThickness, intersectionMagnitude);
