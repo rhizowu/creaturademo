@@ -129,7 +129,7 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
     // Ring parameters - huge donut with thickness animation
-    float innerRadius = 0.564; // Huge inner radius (about 360% scale, 20% larger)
+    float innerRadius = 0.4794; // Huge inner radius (about 305% scale, 15% smaller)
     
     // Angle-based positioning
     float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
