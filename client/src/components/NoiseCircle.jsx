@@ -131,9 +131,8 @@ void main() {
     // Ring parameters - huge donut with thickness animation
     float innerRadius = 0.564; // Huge inner radius (about 360% scale, 20% larger)
     
-    // Angle-based thickness modulation (position along the ring)
+    // Angle-based positioning
     float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
-    float angleThicknessWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
     
     // Time-based four-stage thickness animation (like Creatura)
     // Smooth continuous animation with equal intervals
@@ -148,21 +147,21 @@ void main() {
     // Smooth transitions between all stages using smoothstep
     float baseThickness;
     if (cycleTime < 1.0) {
-        // Stage 1→2: 30px→15px
+        // Stage 1→2: 200px→100px
         baseThickness = mix(thick1, thick2, smoothstep(0.0, 1.0, cycleTime));
     } else if (cycleTime < 2.0) {
-        // Stage 2→3: 15px→30px
+        // Stage 2→3: 100px→200px
         baseThickness = mix(thick2, thick3, smoothstep(1.0, 2.0, cycleTime));
     } else if (cycleTime < 3.0) {
-        // Stage 3→4: 30px→0.5px
+        // Stage 3→4: 200px→1px
         baseThickness = mix(thick3, thick4, smoothstep(2.0, 3.0, cycleTime));
     } else {
-        // Stage 4→1: 0.5px→30px (smooth return)
+        // Stage 4→1: 1px→200px (smooth return)
         baseThickness = mix(thick4, thick1, smoothstep(3.0, 4.0, cycleTime));
     }
     
-    // Apply angle-based modulation to the thickness
-    float outerThickness = baseThickness * (0.3 + angleThicknessWave * 0.7);
+    // Use consistent thickness across all angles (no wave modulation)
+    float outerThickness = baseThickness;
     
     // ===== LOCAL ENLARGEMENT AT INTERSECTION POINTS =====
     // Right side intersection: angle ≈ 0.0 (or 1.0)
