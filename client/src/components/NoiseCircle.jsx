@@ -225,33 +225,30 @@ void main() {
     float alpha = baseAlpha * alphaMultiplier;
     
     // ===== FILM GRAIN / NOISE EFFECT =====
-    // Add noisy texture to create Creatura-style grainy appearance
-    // Increase grain when approaching circle edge (intersectionMagnitude)
-    float grainMultiplier = 1.0 + intersectionMagnitude * 2.0; // Up to 3x grain at edges
-    float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15 * grainMultiplier;
-    float fineGrain = snoise(uv * 2000.0 + uTime * 5.0) * 0.08 * grainMultiplier;
+    // Add noisy texture ONLY at intersection points where donut meets circle
+    float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
+    float fineGrain = snoise(uv * 2000.0 + uTime * 5.0) * 0.08;
     float grainNoise = filmGrain + fineGrain;
     
-    // Apply grain more prominently near the donut edges
-    float grainIntensity = mix(grainNoise * 0.4, grainNoise * 0.8, baseAlpha);
+    // Apply grain ONLY near intersection points (scale by intersectionMagnitude)
+    float grainIntensity = (grainNoise * 0.4 + grainNoise * 0.4) * intersectionMagnitude;
     
     // ===== LENS DISTORTION =====
-    // Create subtle barrel/pincushion distortion for Creatura aesthetic
-    // Increase distortion when approaching circle edge (intersectionMagnitude)
+    // Create barrel/pincushion distortion ONLY at intersection points
     vec2 distortedUv = uv;
     float baseDistortionStrength = 0.05;
-    float distortionStrength = baseDistortionStrength * (1.0 + intersectionMagnitude * 3.0); // Up to 4x distortion at edges
+    float distortionStrength = baseDistortionStrength * intersectionMagnitude; // Only at intersections
     float lensDistortion = dot(uv, uv);
-    distortedUv = mix(uv, uv * (1.0 + lensDistortion * distortionStrength), 0.3);
+    distortedUv = mix(uv, uv * (1.0 + lensDistortion * distortionStrength * 2.0), 0.5);
     
     // Apply lens distortion effect by recalculating with distorted UVs
     float distDist = length(distortedUv);
     float distSdf = abs(distDist - radius) - thickness;
     float distAlpha = 1.0 - smoothstep(0.0, softness, distSdf);
     
-    // Blend lens-distorted alpha with grain
-    finalColor = mix(finalColor, finalColor + vec3(grainIntensity), 0.6);
-    alpha = mix(alpha * distAlpha, alpha, 0.7);
+    // Blend lens-distorted alpha with grain - both scaled by intersectionMagnitude
+    finalColor = mix(finalColor, finalColor + vec3(grainIntensity), intersectionMagnitude * 0.8);
+    alpha = mix(alpha * distAlpha, alpha, 1.0 - intersectionMagnitude * 0.3);
     
     gl_FragColor = vec4(finalColor, alpha);
 }
