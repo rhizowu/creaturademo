@@ -214,11 +214,36 @@ void main() {
         alphaMultiplier = 0.93; // Extremely thin/transparent
     }
     
-    // Blend: solid dark in center, rainbow at edges
-    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
+    // Blend: solid dark (pure black) in center, rainbow at edges
+    vec3 finalColor = mix(vec3(0.0), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
     
     // Apply alpha with Stage 4 adjustment
     float alpha = baseAlpha * alphaMultiplier;
+    
+    // ===== FILM GRAIN / NOISE EFFECT =====
+    // Add noisy texture to create Creatura-style grainy appearance
+    float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
+    float fineGrain = snoise(uv * 2000.0 + uTime * 5.0) * 0.08;
+    float grainNoise = filmGrain + fineGrain;
+    
+    // Apply grain more prominently near the donut edges
+    float grainIntensity = mix(grainNoise * 0.4, grainNoise * 0.8, baseAlpha);
+    
+    // ===== LENS DISTORTION =====
+    // Create subtle barrel/pincushion distortion for Creatura aesthetic
+    vec2 distortedUv = uv;
+    float distortionStrength = 0.05;
+    float lensDistortion = dot(uv, uv);
+    distortedUv = mix(uv, uv * (1.0 + lensDistortion * distortionStrength), 0.3);
+    
+    // Apply lens distortion effect by recalculating with distorted UVs
+    float distDist = length(distortedUv);
+    float distSdf = abs(distDist - radius) - thickness;
+    float distAlpha = 1.0 - smoothstep(0.0, softness, distSdf);
+    
+    // Blend lens-distorted alpha with grain
+    finalColor = mix(finalColor, finalColor + vec3(grainIntensity), 0.6);
+    alpha = mix(alpha * distAlpha, alpha, 0.7);
     
     gl_FragColor = vec4(finalColor, alpha);
 }
