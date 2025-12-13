@@ -163,11 +163,23 @@ void main() {
     // Use consistent thickness across all angles (no wave modulation)
     float outerThickness = baseThickness;
     
-    // ===== NO LOCAL ENLARGEMENT - UNIFORM DONUT =====
-    // Calculate uniform radius and thickness without intersection point effects
-    float finalOuterThickness = outerThickness;
-    float intersectionMagnitude = 0.0; // No intersection effects
-    float flareExpansion = 0.0;
+    // ===== LOCAL ENLARGEMENT AT INTERSECTION POINTS =====
+    // Right side intersection: angle ≈ 0.0 (or 1.0)
+    // Top side intersection: angle ≈ 0.25
+    float distToRight = min(abs(angle - 0.0), abs(angle - 1.0));
+    float distToTop = abs(angle - 0.25);
+    
+    // Create smooth falloff cones around these points (±0.01 range)
+    float rightMagnitude = smoothstep(0.01, 0.0, distToRight);
+    float topMagnitude = smoothstep(0.01, 0.0, distToTop);
+    float intersectionMagnitude = max(rightMagnitude, topMagnitude);
+    
+    // Create flare/trumpet effect: expand outward with angle-based modulation
+    float flareExpansion = intersectionMagnitude * 0.05; // Radial expansion outward
+    float flarethickness = intersectionMagnitude * 0.05; // Thickness increase (up to 1.05x)
+    
+    float localEnlargedThickness = outerThickness * (1.0 + flarethickness);
+    float finalOuterThickness = mix(outerThickness, localEnlargedThickness, intersectionMagnitude);
     
     // Calculate radius and thickness for SDF - uniform across all angles
     float radius = innerRadius + finalOuterThickness / 2.0;
@@ -276,7 +288,7 @@ const ShaderDonut = () => {
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uMouse: { value: new Vector2(0, 0) },
-    uOffset: { value: new Vector2(-0.35, -0.35) }  // Position at bottom-left
+    uOffset: { value: new Vector2(0.5, 0.5) }  // Position at top-right (slightly moved from 0.6)
   }), []);
 
   useFrame((state) => {
@@ -293,9 +305,9 @@ const ShaderDonut = () => {
       const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
       const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
       
-      // Base position at bottom-left + small jerky offset
-      const offsetX = -0.35 + noiseX;
-      const offsetY = -0.35 + noiseY;
+      // Base position at top-right + small jerky offset
+      const offsetX = 0.5 + noiseX;
+      const offsetY = 0.5 + noiseY;
       
       materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
     }
