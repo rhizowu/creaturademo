@@ -129,7 +129,7 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
     // Ring parameters - huge donut with thickness animation
-    float innerRadius = 0.34; // Huge inner radius
+    float innerRadius = 0.374; // Huge inner radius (10% larger)
     
     // Angle-based positioning
     float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
@@ -139,9 +139,9 @@ void main() {
     float cycleTime = mod(uTime * 1.0, 4.0); // 4-second cycle
     
     // Thickness values for each stage
-    float thick1 = 0.293; // Stage 1: 150px
-    float thick2 = 0.0977; // Stage 2: 50px
-    float thick3 = 0.293; // Stage 3: 150px
+    float thick1 = 0.2344; // Stage 1: 120px (150px * 0.8)
+    float thick2 = 0.07816; // Stage 2: 40px (50px * 0.8)
+    float thick3 = 0.2344; // Stage 3: 120px (150px * 0.8)
     float thick4 = 0.0020; // Stage 4: 1px
     
     // Smooth transitions between all stages using smoothstep
@@ -288,7 +288,7 @@ const ShaderDonut = () => {
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uMouse: { value: new Vector2(0, 0) },
-    uOffset: { value: new Vector2(0.5, 0.5) }  // Position at top-right (slightly moved from 0.6)
+    uOffset: { value: new Vector2(0.515, 0.515) }  // Position at top-right (moved 15px more)
   }), []);
 
   useFrame((state) => {
@@ -305,9 +305,9 @@ const ShaderDonut = () => {
       const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
       const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
       
-      // Base position at top-right + small jerky offset
-      const offsetX = 0.5 + noiseX;
-      const offsetY = 0.5 + noiseY;
+      // Base position at top-right (moved 15px) + small jerky offset
+      const offsetX = 0.515 + noiseX;
+      const offsetY = 0.515 + noiseY;
       
       materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
     }
