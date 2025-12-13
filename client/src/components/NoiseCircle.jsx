@@ -170,17 +170,21 @@ void main() {
     float distToRight = min(abs(angle - 0.0), abs(angle - 1.0));
     float distToTop = abs(angle - 0.25);
     
-    // Create smooth falloff cones around these points (±0.01 range)
-    float rightMagnitude = smoothstep(0.01, 0.0, distToRight);
-    float topMagnitude = smoothstep(0.01, 0.0, distToTop);
+    // Create smooth falloff cones around these points (expanded range ±0.08)
+    float rightMagnitude = smoothstep(0.08, 0.0, distToRight);
+    float topMagnitude = smoothstep(0.08, 0.0, distToTop);
     float intersectionMagnitude = max(rightMagnitude, topMagnitude);
     
-    // Enhance thickness at these specific points (up to 1.2x larger)
-    float localEnlargedThickness = outerThickness * (1.0 + intersectionMagnitude * 0.2);
+    // Create flare/trumpet effect: expand outward with angle-based modulation
+    // This creates a spreading effect as the donut approaches the circle edge
+    float flareExpansion = intersectionMagnitude * 0.15; // Radial expansion outward
+    float flarethickness = intersectionMagnitude * 0.35; // Thickness increase (up to 1.35x)
+    
+    float localEnlargedThickness = outerThickness * (1.0 + flarethickness);
     float finalOuterThickness = mix(outerThickness, localEnlargedThickness, intersectionMagnitude);
     
-    // Calculate radius and thickness for SDF
-    float radius = innerRadius + finalOuterThickness / 2.0;
+    // Calculate radius and thickness for SDF with outward flare
+    float radius = innerRadius + finalOuterThickness / 2.0 + flareExpansion;
     float thickness = finalOuterThickness / 2.0;
     float softness = 0.08;
     
