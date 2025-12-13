@@ -211,7 +211,7 @@ void main() {
     float alphaMultiplier = 1.0;
     if (cycleTime >= 3.0 && cycleTime < 4.0) {
         // Keep the rainbow color, only adjust transparency
-        alphaMultiplier = 0.90; // Extremely thin/transparent
+        alphaMultiplier = 0.93; // Extremely thin/transparent
     }
     
     // Blend: solid dark in center, rainbow at edges
