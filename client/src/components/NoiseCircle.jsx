@@ -141,7 +141,7 @@ void main() {
     
     // Thickness values for each stage
     float thick1 = 0.3906; // Stage 1: 200px
-    float thick2 = 0.0977; // Stage 2: 50px
+    float thick2 = 0.1953; // Stage 2: 100px
     float thick3 = 0.3906; // Stage 3: 200px
     float thick4 = 0.0020; // Stage 4: 1px
     
@@ -290,7 +290,7 @@ const ShaderDonut = () => {
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uMouse: { value: new Vector2(0, 0) },
-    uOffset: { value: new Vector2(0.6, 0.6) }  // Position at top-right
+    uOffset: { value: new Vector2(-0.35, -0.35) }  // Position at bottom-left
   }), []);
 
   useFrame((state) => {
@@ -307,9 +307,9 @@ const ShaderDonut = () => {
       const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
       const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
       
-      // Base position at top-right + small jerky offset
-      const offsetX = 0.6 + noiseX;
-      const offsetY = 0.6 + noiseY;
+      // Base position at bottom-left + small jerky offset
+      const offsetX = -0.35 + noiseX;
+      const offsetY = -0.35 + noiseY;
       
       materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
     }
