@@ -204,8 +204,8 @@ void main() {
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
     
     // Create rainbow effect at the edges with more vibrant, warm colors
-    // Higher brightness (0.87) for hotter appearance, saturation at 1.0 for vivid colors
-    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.87 + edgeNoise * 0.15));
+    // Higher brightness (0.93) for hotter appearance, saturation at 1.0 for vivid colors
+    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.93 + edgeNoise * 0.15));
     
     // Stage 4 color adjustment: keep rainbow colors but make transparent
     float alphaMultiplier = 1.0;
