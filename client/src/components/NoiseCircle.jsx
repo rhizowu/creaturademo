@@ -226,8 +226,10 @@ void main() {
     
     // ===== FILM GRAIN / NOISE EFFECT =====
     // Add noisy texture to create Creatura-style grainy appearance
-    float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
-    float fineGrain = snoise(uv * 2000.0 + uTime * 5.0) * 0.08;
+    // Increase grain when approaching circle edge (intersectionMagnitude)
+    float grainMultiplier = 1.0 + intersectionMagnitude * 2.0; // Up to 3x grain at edges
+    float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15 * grainMultiplier;
+    float fineGrain = snoise(uv * 2000.0 + uTime * 5.0) * 0.08 * grainMultiplier;
     float grainNoise = filmGrain + fineGrain;
     
     // Apply grain more prominently near the donut edges
@@ -235,8 +237,10 @@ void main() {
     
     // ===== LENS DISTORTION =====
     // Create subtle barrel/pincushion distortion for Creatura aesthetic
+    // Increase distortion when approaching circle edge (intersectionMagnitude)
     vec2 distortedUv = uv;
-    float distortionStrength = 0.05;
+    float baseDistortionStrength = 0.05;
+    float distortionStrength = baseDistortionStrength * (1.0 + intersectionMagnitude * 3.0); // Up to 4x distortion at edges
     float lensDistortion = dot(uv, uv);
     distortedUv = mix(uv, uv * (1.0 + lensDistortion * distortionStrength), 0.3);
     
