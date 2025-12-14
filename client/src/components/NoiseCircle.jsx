@@ -1,4 +1,4 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Vector2, TextureLoader } from 'three';
 
@@ -362,21 +362,19 @@ const ShaderDonut = () => {
 
 const ImageDisplay = () => {
   const materialRef = useRef(null);
-  const textureRef = useRef(null);
   const uniformsRef = useRef({
     uTexture: { value: null },
     uCircleRadius: { value: 0.45 }
   });
 
-  useMemo(() => {
+  useEffect(() => {
     const loader = new TextureLoader();
     loader.load(
       '/ikuko_nagao_1765695285188.png',
       (texture) => {
-        textureRef.current = texture;
         if (uniformsRef.current) {
           uniformsRef.current.uTexture.value = texture;
-          if (materialRef.current) {
+          if (materialRef.current && materialRef.current.uniforms) {
             materialRef.current.uniforms.uTexture.value = texture;
           }
         }
