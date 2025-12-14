@@ -157,14 +157,28 @@ void main() {
 
 const TextOverlay = () => {
   const materialRef = useRef(null);
+  const meshRef = useRef(null);
   const uniformsRef = useRef({
     uTexture: { value: null },
     uTime: { value: 0 }
   });
 
   useFrame((state) => {
+    const time = state.clock.getElapsedTime();
+
     if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
+      materialRef.current.uniforms.uTime.value = time;
+    }
+
+    if (meshRef.current) {
+      // Same jerky movement logic as Donut
+      const stepTime = Math.floor(time * 2) * 0.5; // Updates every 0.5 seconds
+      const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
+      const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
+      
+      // Base position: [-0.2, 0.05, 0.15]
+      meshRef.current.position.x = -0.2 + noiseX;
+      meshRef.current.position.y = 0.05 + noiseY;
     }
   });
 
@@ -189,8 +203,8 @@ const TextOverlay = () => {
   // relative to the main image which is at [0, -0.25, 0.1] with size [1.092, 1.638]
   // Center of image is 0, -0.25. Top-left relative to that.
   return (
-    <mesh position={[-0.2, 0.05, 0.15]}> 
-      <planeGeometry args={[0.16, 0.28]} />
+    <mesh ref={meshRef} position={[-0.2, 0.05, 0.15]}> 
+      <planeGeometry args={[0.128, 0.224]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={textVertexShader}
