@@ -732,14 +732,14 @@ void main() {
     // No rotation needed as calculation starts from PI/2 (Top)
     float distToLine = sdPentagram(uv, radius); 
     
-    // Thickness: User requested 0.005
-    float thickness = 0.005 + shapeNoise * 0.001; 
+    // Thickness: User requested 0.002 (Very thin)
+    float thickness = 0.002 + shapeNoise * 0.0005; 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
     float starDist = distToLine - thickness;
     
-    // Softness: Reduced to ensure core is visible
-    float softness = 0.02; 
+    // Softness: Reduced significantly to ensure the thin line is visible
+    float softness = 0.005; 
     
     // Create smooth edge (Blur)
     float baseAlpha = 1.0 - smoothstep(0.0, softness, starDist);
