@@ -775,20 +775,15 @@ void main() {
     
     // Wave parameters
     float amplitude = 0.15;
-    float frequency = 1.8;   // Lower frequency for wider/flatter mountains
+    float frequency = 1.8;   // Frequency for standard wave
     float thickness = 0.08;
     float lineSpacing = 0.3;
     
-    // ZIGZAG FUNCTION (Triangle Wave)
-    // Create a raw triangle wave
-    float rawZigzag = (abs(fract(uv.x * frequency) - 0.5) * 4.0 - 1.0);
+    // ZIGZAG FUNCTION (Triangle Wave) -> Switched back to Sine Wave ("Return to Wave")
+    // User request: "波に戻して" (Return to Wave)
+    // This implies reverting the zigzag/triangle shape to a standard sine wave
     
-    // Create a smoother sine wave
-    float sinWave = sin(uv.x * frequency * 6.28318);
-    
-    // Blend them to get "slightly smooth" zigzag (User request: "slightly smooth")
-    // 60% triangle, 40% sine
-    float zigzag = mix(rawZigzag, sinWave, 0.4);
+    float zigzag = sin(uv.x * frequency * 6.28318);
     
     // Define 3 lines
     float d1 = abs(uv.y - (-lineSpacing) - amplitude * zigzag) - thickness;
