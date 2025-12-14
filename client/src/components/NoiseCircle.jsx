@@ -797,9 +797,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - y=-0.23
+    // Position: Bottom Center - y=-0.23 -> Slightly right
     // z = 0.6
-    <mesh position={[0, -0.23, 0.6]} renderOrder={999}>
+    <mesh position={[0.05, -0.23, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
@@ -1161,7 +1161,8 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    <mesh position={[-0.05, -0.25, 0.1]}>
+    // Position: [-0.05, -0.25, 0.1] -> Moved slightly left to [-0.10, -0.25, 0.1]
+    <mesh position={[-0.10, -0.25, 0.1]}>
       <planeGeometry args={[1.092, 1.638]} />
       <shaderMaterial
         ref={materialRef}
