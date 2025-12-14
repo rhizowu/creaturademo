@@ -720,7 +720,7 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
     // Star parameters
-    float size = 0.25; // Base size of the star
+    float size = 0.22; // Slightly smaller (was 0.25)
     
     // Add Simplex Noise to distort the shape (Organic feel like donut)
     float shapeNoise = snoise(uv * 12.0 + uTime * 0.5); 
@@ -732,8 +732,8 @@ void main() {
     // No rotation needed as calculation starts from PI/2 (Top)
     float distToLine = sdPentagram(uv, radius); 
     
-    // Thickness: User requested 0.002 (Very thin)
-    float thickness = 0.002 + shapeNoise * 0.0005; 
+    // Thickness: User requested 0.003
+    float thickness = 0.003 + shapeNoise * 0.001; 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
     float starDist = distToLine - thickness;
