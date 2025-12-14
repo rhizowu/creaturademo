@@ -53,9 +53,9 @@ void main() {
         interaction
     );
     
-    // Show only the grain particles with transparency
+    // Show only the grain particles with transparency (black particles)
     float particleAlpha = abs(grain) * uGrainStrength;
-    vec3 particleColor = vec3(1.0);
+    vec3 particleColor = vec3(0.0);  // Black particles
 
     gl_FragColor = vec4(particleColor, particleAlpha);
 }
