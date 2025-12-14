@@ -368,14 +368,14 @@ void main() {
     
     // Random glitch using hash function for non-periodic behavior
     // We sample randomness at 20fps and 50fps
-    float glitchTime = uTime * 40.0; 
+    float glitchTime = uTime * 60.0; 
     float randVal = fract(sin(floor(glitchTime) * 12.9898) * 43758.5453);
     
     // Main Glitch: Threshold -> only glitch ~5% of the time, but completely random
     float mainGlitch = step(0.95, randVal) * randVal; // 0.0 or 0.95-1.0 range
     
     // Micro Glitch: Faster, sharper, rarer (2% chance)
-    float r2 = fract(sin(floor(uTime * 80.0) * 78.233) * 43758.5453);
+    float r2 = fract(sin(floor(uTime * 120.0) * 78.233) * 43758.5453);
     float microGlitch = step(0.98, r2) * 0.5;
     
     // Combine glitches
@@ -387,10 +387,10 @@ void main() {
     
     // Add horizontal glitch shift
     // Use a different random seed for horizontal movement
-    float r3 = fract(sin(floor(uTime * 60.0) * 91.1) * 43758.5453);
+    float r3 = fract(sin(floor(uTime * 90.0) * 91.1) * 43758.5453);
     float hGlitch = step(0.96, r3) * (r3 - 0.96) * 20.0; // Random shift magnitude
     // Direction based on another random value
-    float dirR = fract(sin(floor(uTime * 60.0) * 12.3) * 43758.5453);
+    float dirR = fract(sin(floor(uTime * 90.0) * 12.3) * 43758.5453);
     float hDir = (dirR > 0.5) ? 1.0 : -1.0;
     
     // Apply horizontal shift to UV
@@ -762,7 +762,7 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
     // Star parameters
-    float size = 0.18; // Slightly smaller (was 0.22)
+    float size = 0.21; // Slightly larger (was 0.18)
     
     // Add Simplex Noise to distort the shape (Organic feel like donut)
     float shapeNoise = snoise(uv * 12.0 + uTime * 0.5); 
@@ -829,10 +829,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Moved to Top Right as requested
-    // z = 0.6 -> Moved to 0.2 to be within frustum (at z=0.6, visible range is +/- 0.3)
-    // x,y = 0.45 -> Moved to 0.35 to ensure visibility
-    <mesh position={[0.35, 0.35, 0.2]} renderOrder={999}>
+    // Position: Reverted to Bottom Center/Right (Original)
+    // z = 0.6
+    <mesh position={[0.12, -0.18, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
