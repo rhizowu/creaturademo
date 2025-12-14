@@ -139,9 +139,9 @@ void main() {
     float cycleTime = mod(uTime * 1.0, 4.0); // 4-second cycle
     
     // Thickness values for each stage
-    float thick1 = 0.2344; // Stage 1: 120px (150px * 0.8)
-    float thick2 = 0.07816; // Stage 2: 40px (50px * 0.8)
-    float thick3 = 0.2344; // Stage 3: 120px (150px * 0.8)
+    float thick1 = 0.293; // Stage 1: 150px
+    float thick2 = 0.1953; // Stage 2: 100px
+    float thick3 = 0.293; // Stage 3: 150px
     float thick4 = 0.0020; // Stage 4: 1px
     
     // Smooth transitions between all stages using smoothstep
