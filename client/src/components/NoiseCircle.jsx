@@ -740,8 +740,8 @@ void main() {
     // No rotation needed as calculation starts from PI/2 (Top)
     float distToLine = sdPentagram(uv, radius); 
     
-    // Thickness: User requested thicker (0.003 -> 0.006)
-    float thickness = 0.006 + shapeNoise * 0.001; 
+    // Thickness: User requested thicker (0.003 -> 0.006 -> 0.004)
+    float thickness = 0.004 + shapeNoise * 0.001; 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
     float starDist = distToLine - thickness;
@@ -1193,7 +1193,13 @@ export default function NoiseCircle() {
 
     return basePositions.map((pos, i) => {
       // Random scale +/- 30% (0.7 to 1.3)
-      const scale = 0.7 + Math.random() * 0.6;
+      let scale = 0.7 + Math.random() * 0.6;
+      
+      // Special case: Index 1 is the "350 degrees" position (Right side)
+      // User requested this one to be larger
+      if (i === 1) {
+        scale = 1.3 + Math.random() * 0.4; // 1.3 to 1.7 (Significantly larger)
+      }
       
       // Random opacity 0.7 to 1.0
       let opacity = 0.7 + Math.random() * 0.3;
