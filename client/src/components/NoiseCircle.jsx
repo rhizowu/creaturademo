@@ -170,17 +170,43 @@ void main() {
     vec2 redOffset = normDir * dist * aberrationStrength;
     vec2 blueOffset = -normDir * dist * aberrationStrength;
     
-    // Sample texture channels with offsets
-    float r = texture2D(uTexture, vUv + redOffset).r;
-    float g = texture2D(uTexture, vUv).g; // Green stays at original position
-    float b = texture2D(uTexture, vUv + blueOffset).b;
+    // Blur parameters
+    vec4 sum = vec4(0.0);
+    float totalWeight = 0.0;
+    // Blur radius: 0.003 provides a gentle softening (feathering) of the edges
+    float blurRadius = 0.003; 
     
-    // Get original alpha to preserve the cutout silhouette accurately
-    // Using green channel's alpha ensures the shape matches the main visual component
-    float a = texture2D(uTexture, vUv).a;
+    // 3x3 Gaussian-weighted blur loop
+    // This softens both the RGB details and the Alpha channel (edges)
+    for(float x = -1.0; x <= 1.0; x+=1.0) {
+        for(float y = -1.0; y <= 1.0; y+=1.0) {
+            vec2 offset = vec2(x, y) * blurRadius;
+            
+            // Weight falls off with distance from center sample
+            float weight = 1.0 / (1.0 + dot(vec2(x,y), vec2(x,y)));
+            
+            // Sample each channel with its specific chromatic aberration offset PLUS the blur offset
+            float r_s = texture2D(uTexture, vUv + redOffset + offset).r;
+            float g_s = texture2D(uTexture, vUv + offset).g;
+            float b_s = texture2D(uTexture, vUv + blueOffset + offset).b;
+            float a_s = texture2D(uTexture, vUv + offset).a;
+            
+            sum += vec4(r_s, g_s, b_s, a_s) * weight;
+            totalWeight += weight;
+        }
+    }
     
-    // Stricter alpha threshold to prevent faint background noise from occluding the donut
-    if (a < 0.3) {
+    // Normalize weighted sum
+    vec4 blurred = sum / totalWeight;
+    float r = blurred.r;
+    float g = blurred.g;
+    float b = blurred.b;
+    float a = blurred.a;
+    
+    // Removed the strict alpha threshold (if (a < 0.3) discard)
+    // This allows the soft, semi-transparent edges from the blur to render,
+    // creating the desired "feathered" look for the cutout.
+    if (a <= 0.0) {
         discard;
     }
     
