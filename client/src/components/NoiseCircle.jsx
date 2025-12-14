@@ -531,13 +531,13 @@ void main() {
     
     // Calculate radius and thickness for SDF - uniform across all angles
     // Add Simplex Noise to distort the shape (Organic feel)
-    // Increased frequency for finer waves (4.0 -> 12.0)
-    float shapeNoise = snoise(uv * 12.0 + uTime * 0.5); 
+    // Increased frequency significantly for very fine waves (12.0 -> 50.0)
+    float shapeNoise = snoise(uv * 50.0 + uTime * 0.5); 
     
     // Calculate radius and thickness for SDF - modulated by noise
-    // Reduced amplitude slightly (0.02 -> 0.015) to keep it subtle but detailed
-    float radius = innerRadius + finalOuterThickness / 2.0 + shapeNoise * 0.015; 
-    float thickness = finalOuterThickness / 2.0 + shapeNoise * 0.008;
+    // Reduced amplitude further (0.015 -> 0.005) for fine detail
+    float radius = innerRadius + finalOuterThickness / 2.0 + shapeNoise * 0.005; 
+    float thickness = finalOuterThickness / 2.0 + shapeNoise * 0.003;
     
     float softness = 0.08;
     
