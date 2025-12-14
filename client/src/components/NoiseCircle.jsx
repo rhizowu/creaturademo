@@ -99,9 +99,9 @@ uniform sampler2D uTexture;
 varying vec2 vUv;
 
 void main() {
-    // Sample texture and display as-is
-    vec3 texColor = texture2D(uTexture, vUv).rgb;
-    gl_FragColor = vec4(texColor, 1.0);
+    // Sample texture with alpha channel preserved
+    vec4 texColor = texture2D(uTexture, vUv);
+    gl_FragColor = texColor;
 }
 `;
 
@@ -376,8 +376,8 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    <mesh position={[0, 0, 0.15]}>
-      <planeGeometry args={[1, 1]} />
+    <mesh position={[0, 0, 0.05]}>
+      <planeGeometry args={[0.65, 1.0]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={imageVertexShader}
@@ -393,9 +393,9 @@ export default function NoiseCircle() {
   return (
     <div className="w-full h-full rounded-full overflow-hidden relative">
       <Canvas camera={{ position: [0, 0, 1] }}>
-        <NoiseBackground />
         <ImageDisplay />
         <ShaderDonut />
+        <NoiseBackground />
       </Canvas>
     </div>
   );
