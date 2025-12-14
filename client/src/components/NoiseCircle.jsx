@@ -830,42 +830,53 @@ void main() {
     // Overall transparency
     float globalOpacity = 0.85;
 
-    // Right edge DISSOLVE EFFECT (Cracked/Broken fade)
-    // Reference: Creatura dissolve
-    // Technique: Use noise texture threshold to "eat away" the shape
+    // Right edge DISSOLVE EFFECT (Fine Cracks/High Detail)
+    // User request: "Fine and detailed cracking fade"
     
-    // 1. Noise Pattern for dissolve (High frequency for fine cracks)
-    // Voronoi gives the cellular/broken glass look
-    float cellNoise = voronoi(uv * 8.0); 
+    // 1. Multi-layered Erosion Map for high detail
+    // Layer 1: Large chunks (Base structure)
+    float layer1 = voronoi(uv * 8.0);
     
-    // 2. Erosion Map
-    // Combine macro noise with micro details
-    float macroNoise = snoise(uv * 5.0 + 100.0) * 0.5 + 0.5;
-    float microNoise = voronoi(uv * 15.0);
-    float erosionMap = mix(macroNoise, microNoise, 0.6);
+    // Layer 2: Medium cracks (Detail)
+    float layer2 = voronoi(uv * 25.0);
     
-    // 3. Gradient for the fade (left to right)
-    // Start fading at x=0.0, end at x=0.8
-    // We want full visibility on left, so high value on left.
-    // Let's use a "Lifespan" value: 1.0 (left) -> 0.0 (right)
-    float lifespan = 1.0 - smoothstep(0.0, 0.9, vUv.x);
+    // Layer 3: Fine grit/sand (Micro detail)
+    float layer3 = snoise(uv * 80.0);
     
-    // 4. Dissolve Threshold
-    // If erosionMap > lifespan, discard.
-    // Or rather: visible if erosionMap < lifespan?
-    // Let's calibrate:
-    // Left (lifespan 1.0): erosionMap (0..1) < 1.0 -> always true (visible)
-    // Right (lifespan 0.0): erosionMap (0..1) < 0.0 -> always false (invisible)
-    // Middle: erosionMap < 0.5 -> 50% chance visible
+    // Combine layers: 
+    // We want the fine cracks to break up the large chunks
+    // Mix primarily layer 1 and 2, then add a bit of 3
+    float erosionMap = mix(layer1, layer2, 0.6);
+    erosionMap = mix(erosionMap, layer3 * 0.5 + 0.5, 0.2);
     
+    // Add some domain warping for more organic "tearing" look
+    float warp = snoise(uv * 4.0);
+    erosionMap += warp * 0.1;
+    
+    // 2. Gradient for the fade (Lifespan)
+    // Sharper transition area to focus the cracking
+    float lifespan = 1.0 - smoothstep(0.1, 0.85, vUv.x);
+    
+    // 3. Dissolve Threshold with High Precision Edge
+    // Use a very sharp step for the "paper cut" look
     float dissolve = step(erosionMap, lifespan);
     
-    // Edge Highlight (Optional, to emphasize the crack)
-    // float edge = step(erosionMap, lifespan) - step(erosionMap, lifespan - 0.05);
+    // 4. Edge Highlight (The "Singed" or "Cracked" border)
+    // Create a thin border where the dissolve is about to happen
+    // This adds "seisai" (detail/definition) to the cut
+    float edgeWidth = 0.02;
+    float border = smoothstep(lifespan - edgeWidth, lifespan, erosionMap) * dissolve;
+    
+    // Add the border to the alpha or color? 
+    // Let's keep alpha binary for the clean cut, but maybe we can use border for color?
+    // For now, just apply the dissolve to alpha.
     
     float finalAlpha = baseAlpha * globalOpacity * dissolve;
 
     if (finalAlpha < 0.01) discard;
+    
+    // Optional: Add a subtle highlight to the cut edge
+    // finalColor += vec3(0.2) * border; 
     
     gl_FragColor = vec4(finalColor, finalAlpha);
 }
