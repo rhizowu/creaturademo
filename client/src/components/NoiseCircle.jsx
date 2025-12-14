@@ -368,14 +368,14 @@ void main() {
     
     // Random glitch using hash function for non-periodic behavior
     // We sample randomness at 20fps and 50fps
-    float glitchTime = uTime * 20.0; 
+    float glitchTime = uTime * 40.0; 
     float randVal = fract(sin(floor(glitchTime) * 12.9898) * 43758.5453);
     
     // Main Glitch: Threshold -> only glitch ~5% of the time, but completely random
     float mainGlitch = step(0.95, randVal) * randVal; // 0.0 or 0.95-1.0 range
     
     // Micro Glitch: Faster, sharper, rarer (2% chance)
-    float r2 = fract(sin(floor(uTime * 60.0) * 78.233) * 43758.5453);
+    float r2 = fract(sin(floor(uTime * 80.0) * 78.233) * 43758.5453);
     float microGlitch = step(0.98, r2) * 0.5;
     
     // Combine glitches
@@ -383,18 +383,18 @@ void main() {
     
     // Base strength 0.015, varying slightly with breath, spiking with glitch
     // Glitch adds significant displacement (0.05) for a "jump" effect
-    float aberrationStrength = 0.015 + (breath * 0.005) + (glitch * 0.05); 
+    float aberrationStrength = 0.015 + (breath * 0.005) + (glitch * 0.02); 
     
     // Add horizontal glitch shift
     // Use a different random seed for horizontal movement
-    float r3 = fract(sin(floor(uTime * 30.0) * 91.1) * 43758.5453);
+    float r3 = fract(sin(floor(uTime * 60.0) * 91.1) * 43758.5453);
     float hGlitch = step(0.96, r3) * (r3 - 0.96) * 20.0; // Random shift magnitude
     // Direction based on another random value
-    float dirR = fract(sin(floor(uTime * 30.0) * 12.3) * 43758.5453);
+    float dirR = fract(sin(floor(uTime * 60.0) * 12.3) * 43758.5453);
     float hDir = (dirR > 0.5) ? 1.0 : -1.0;
     
     // Apply horizontal shift to UV
-    vec2 glitchUv = vUv + vec2(hGlitch * hDir * 0.03, 0.0); // 0.03 max shift
+    vec2 glitchUv = vUv + vec2(hGlitch * hDir * 0.01, 0.0); // 0.03 max shift
     
     // Calculate offsets for Red, Green, Blue channels
     // Red shifts outward, Blue shifts inward (or vice versa)
