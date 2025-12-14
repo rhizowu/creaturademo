@@ -1189,12 +1189,13 @@ export default function NoiseCircle() {
   // Generate configuration for 5 random text overlays
   const textOverlays = useMemo(() => {
     // 5 distinct zones to ensure no overlap (spread out further):
+    // AVOID Top-Right Quadrant (Donut Zone)
     const basePositions = [
-      [-0.02, 0.55, 0.15],  // Top Center (Pushed up further)
-      [0.45, 0.35, 0.14],   // Top Right (Pushed out)
-      [-0.45, 0.3, 0.15],   // Top Left (Pushed out)
-      [0.4, -0.35, 0.15],   // Bottom Right (Pushed out)
-      [-0.42, -0.4, 0.15]   // Bottom Left (Pushed out)
+      [-0.25, 0.55, 0.15],  // Top Left (Moved from Center to avoid Donut)
+      [-0.6, 0.0, 0.14],    // Left Center (Replaces Top Right)
+      [-0.55, 0.45, 0.15],  // Top Left Corner
+      [0.35, -0.5, 0.15],   // Bottom Right (Low enough to avoid Donut)
+      [-0.45, -0.45, 0.15]  // Bottom Left
     ];
     
     // Pick a random index to be fully opaque (1.0)
