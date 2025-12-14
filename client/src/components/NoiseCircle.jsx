@@ -757,8 +757,8 @@ void main() {
     float kasureNoise = snoise(uv * 150.0); 
     float kasureMod = smoothstep(-0.2, 0.6, kasureNoise);
     
-    // Alpha: Ensure base visibility is high (0.6 minimum)
-    float alpha = baseAlpha * (0.6 + 0.4 * kasureMod);
+    // Alpha: Ensure base visibility is high (0.6 minimum) -> Stronger: 0.8 minimum
+    float alpha = baseAlpha * (0.8 + 0.2 * kasureMod);
     
     // Check alpha threshold
     if (alpha < 0.01) discard;
@@ -774,8 +774,12 @@ void main() {
     
     // Add some noise to the alpha to make it look like dry ink/texture
     float textureNoise = snoise(uv * 400.0 + uTime * 2.0);
-    // Modulate alpha slightly with noise (0.8 to 1.0 range of original alpha)
-    float finalAlpha = alpha * (0.85 + 0.15 * textureNoise);
+    // Modulate alpha slightly with noise (0.8 to 1.0 range of original alpha) -> Stronger: 0.9 to 1.1
+    // Boosting alpha to make it darker/stronger as requested
+    float finalAlpha = alpha * (0.95 + 0.2 * textureNoise);
+    
+    // Clamp alpha to max 0.95 (never fully opaque black, keeps some texture)
+    finalAlpha = min(finalAlpha, 0.95);
     
     gl_FragColor = vec4(finalColor, finalAlpha);
 }
@@ -1182,7 +1186,7 @@ export default function NoiseCircle() {
     // Moving this item to Right side avoids the donut.
     const basePositions = [
       [-0.25, 0.55, 0.15],  // Top Left
-      [0.55, -0.1, 0.14],   // "Top Right" moved to 350 deg (Right side)
+      [0.45, 0.0, 0.14],    // "Top Right" moved to 350 deg -> Then moved Left-Up as requested
       [-0.6, 0.0, 0.14],    // Left Center
       [0.35, -0.5, 0.15],   // Bottom Right
       [-0.45, -0.45, 0.15]  // Bottom Left
@@ -1196,9 +1200,9 @@ export default function NoiseCircle() {
       let scale = 0.7 + Math.random() * 0.6;
       
       // Special case: Index 1 is the "350 degrees" position (Right side)
-      // User requested this one to be larger
+      // User requested this one to be larger, then "slightly smaller" than previous boost
       if (i === 1) {
-        scale = 1.3 + Math.random() * 0.4; // 1.3 to 1.7 (Significantly larger)
+        scale = 1.1 + Math.random() * 0.3; // 1.1 to 1.4 (Smaller than 1.3-1.7, but larger than base)
       }
       
       // Random opacity 0.7 to 1.0
