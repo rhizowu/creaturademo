@@ -750,8 +750,8 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
     // Wave parameters
-    // Zener card waves: 3 vertical wavy lines
-    // x = A * sin(y * freq)
+    // Zener card waves: 3 HORIZONTAL wavy lines
+    // y = A * sin(x * freq)
     
     float amplitude = 0.05;
     float frequency = 8.0;
@@ -759,12 +759,12 @@ void main() {
     float lineSpacing = 0.15;
     
     // Define 3 lines
-    // Line 1: x = -spacing
-    float d1 = abs(uv.x - (-lineSpacing) - amplitude * sin(uv.y * frequency)) - thickness;
-    // Line 2: x = 0
-    float d2 = abs(uv.x - amplitude * sin(uv.y * frequency)) - thickness;
-    // Line 3: x = +spacing
-    float d3 = abs(uv.x - (lineSpacing) - amplitude * sin(uv.y * frequency)) - thickness;
+    // Line 1: y = -spacing
+    float d1 = abs(uv.y - (-lineSpacing) - amplitude * sin(uv.x * frequency)) - thickness;
+    // Line 2: y = 0
+    float d2 = abs(uv.y - amplitude * sin(uv.x * frequency)) - thickness;
+    // Line 3: y = +spacing
+    float d3 = abs(uv.y - (lineSpacing) - amplitude * sin(uv.x * frequency)) - thickness;
     
     // Union of 3 lines (min distance)
     float sdf = min(d1, min(d2, d3));
@@ -777,8 +777,8 @@ void main() {
     // Edge distance for rainbow
     float edgeDistance = smoothstep(-softness, softness, sdf);
     
-    // Hue shift based on Y position + edge distance
-    float hueShift = (uv.y * 0.5 + 0.5) + edgeDistance * 0.3;
+    // Hue shift based on X position (along the wave) + edge distance
+    float hueShift = (uv.x * 0.5 + 0.5) + edgeDistance * 0.3;
     
     // Add noise for texture
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
