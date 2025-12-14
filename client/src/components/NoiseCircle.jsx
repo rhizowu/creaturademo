@@ -110,14 +110,38 @@ void main() {
         discard;
     }
     
-    // Sample texture with alpha channel preserved
-    vec4 texColor = texture2D(uTexture, vUv);
+    // Chromatic Aberration
+    // Calculate displacement vector from center
+    vec2 dir = vUv - 0.5;
+    float dist = length(dir);
+    
+    // Normalize direction, handle center case to avoid division by zero
+    vec2 normDir = (dist > 0.0) ? dir / dist : vec2(0.0);
+    
+    // Strength of aberration - increases with distance from center
+    // This matches standard lens distortion chromatic aberration
+    float aberrationStrength = 0.015; 
+    
+    // Calculate offsets for Red, Green, Blue channels
+    // Red shifts outward, Blue shifts inward (or vice versa)
+    vec2 redOffset = normDir * dist * aberrationStrength;
+    vec2 blueOffset = -normDir * dist * aberrationStrength;
+    
+    // Sample texture channels with offsets
+    float r = texture2D(uTexture, vUv + redOffset).r;
+    float g = texture2D(uTexture, vUv).g; // Green stays at original position
+    float b = texture2D(uTexture, vUv + blueOffset).b;
+    
+    // Get original alpha to preserve the cutout silhouette accurately
+    // Using green channel's alpha ensures the shape matches the main visual component
+    float a = texture2D(uTexture, vUv).a;
     
     // Stricter alpha threshold to prevent faint background noise from occluding the donut
-    if (texColor.a < 0.3) {
+    if (a < 0.3) {
         discard;
     }
-    gl_FragColor = texColor;
+    
+    gl_FragColor = vec4(r, g, b, a);
 }
 `;
 
