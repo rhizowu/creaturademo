@@ -845,8 +845,11 @@ void main() {
     // Map sand (-1..1) to opacity factor.
     // Where sand is low, we reduce opacity.
     
-    float roughness = 0.6; // How strong the dry brush effect is
-    float textureMod = mix(1.0, smoothstep(-0.2, 0.6, sand), roughness * effectRegion);
+    // Increased roughness and contrast to make noise stand out more
+    float roughness = 0.95; // Increased from 0.6 for stronger effect
+    
+    // Sharper smoothstep range (-0.1 to 0.4) creates higher contrast (sharper grains)
+    float textureMod = mix(1.0, smoothstep(-0.1, 0.4, sand), roughness * effectRegion);
     
     // Ensure it doesn't disappear completely, just gets very scratchy/faint
     // Mix with a base minimum opacity so the shape is always somewhat visible
