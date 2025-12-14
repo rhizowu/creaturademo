@@ -700,77 +700,59 @@ uniform float uTime;
 
 varying vec2 vUv;
 
-// Reuse simplex noise and blend functions
-vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
-float snoise(vec2 v){
-  const vec4 C = vec4(0.211324865405187, 0.366025403784439,
-           -0.577350269189626, 0.024390243902439);
-  vec2 i  = floor(v + dot(v, C.yy) );
-  vec2 x0 = v -   i + dot(i, C.xx);
-  vec2 i1;
-  i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-  vec4 x12 = x0.xyxy + C.xxzz;
-  x12.xy -= i1;
-  i = mod(i, 289.0);
-  vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
-  + i.x + vec3(0.0, i1.x, 1.0 ));
-  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
-  m = m*m ;
-  m = m*m ;
-  vec3 x = 2.0 * fract(p * C.www) - 1.0;
-  vec3 h = abs(x) - 0.5;
-  vec3 ox = floor(x + 0.5);
-  vec3 a0 = x - ox;
-  m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
-  vec3 g;
-  g.x  = a0.x  * x0.x  + h.x  * x0.y;
-  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
-  return 130.0 * dot(m, g);
+// Voronoi / Cellular Noise function for "Cracked" effect
+vec2 hash2( vec2 p ) {
+    return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);
 }
 
-float blendOverlay(float base, float blend) {
-    return base < 0.5 ? (2.0 * base * blend) : (1.0 - 2.0 * (1.0 - base) * (1.0 - blend));
-}
-
-vec3 blendOverlay(vec3 base, vec3 blend) {
-    return vec3(
-        blendOverlay(base.r, blend.r),
-        blendOverlay(base.g, blend.g),
-        blendOverlay(base.b, blend.b)
-    );
-}
-
-vec3 hsv2rgb(vec3 c) {
-  vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
-  vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
-  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+float voronoi( in vec2 x ) {
+    vec2 n = floor(x);
+    vec2 f = fract(x);
+    float m = 8.0;
+    for( int j=-1; j<=1; j++ )
+    for( int i=-1; i<=1; i++ ) {
+        vec2 g = vec2( float(i), float(j) );
+        vec2 o = hash2( n + g );
+        // Random offset for the cell point
+        // Static cracks: remove uTime animation or make it very slow
+        vec2 r = g - f + o; 
+        float d = dot(r,r);
+        if( d<m ) m=d;
+    }
+    return sqrt(m);
 }
 
 void main() {
     // UV coordinates: -1 to 1
-    // We want horizontal waves (y = sin(x))
+    // We want horizontal waves (y = f(x))
     vec2 uv = vUv * 2.0 - 1.0; 
     
-    // Wave parameters (Matched to Zener card wave.png)
-    // Thicker, lower frequency, horizontal waves
+    // Wave parameters
+    float amplitude = 0.15;
+    float frequency = 2.5;   // Frequency for the zigzag (number of peaks)
+    float thickness = 0.08;
+    float lineSpacing = 0.3;
     
-    float amplitude = 0.15;  // Larger amplitude for visible wave
-    float frequency = 5.0;   // Increased to show more cycles (up and down)
-    float thickness = 0.08;  // Much thicker lines
-    float lineSpacing = 0.3; // Slightly tighter spacing
+    // ZIGZAG FUNCTION (Triangle Wave)
+    // sin(x) -> smooth wave
+    // abs(fract(x) - 0.5) * 4.0 - 1.0 -> triangle wave (-1 to 1)
+    float zigzag = (abs(fract(uv.x * frequency) - 0.5) * 4.0 - 1.0);
+    
+    // Apply smoothing to the sharp tips if desired, but user asked for "sharp/zigzag"
+    // So we use the raw triangle wave
     
     // Define 3 lines
     // Line 1 (Bottom): y = -spacing
-    float d1 = abs(uv.y - (-lineSpacing) - amplitude * sin(uv.x * frequency)) - thickness;
+    float d1 = abs(uv.y - (-lineSpacing) - amplitude * zigzag) - thickness;
     // Line 2 (Middle): y = 0
-    float d2 = abs(uv.y - amplitude * sin(uv.x * frequency)) - thickness;
+    float d2 = abs(uv.y - amplitude * zigzag) - thickness;
     // Line 3 (Top): y = +spacing
-    float d3 = abs(uv.y - (lineSpacing) - amplitude * sin(uv.x * frequency)) - thickness;
+    float d3 = abs(uv.y - (lineSpacing) - amplitude * zigzag) - thickness;
     
     // Union of 3 lines (min distance)
     float sdf = min(d1, min(d2, d3));
     
-    float softness = 0.05; // Sharper edges
+    float softness = 0.02; // Sharper edges for zigzag look
     
     // Create smooth edge
     float baseAlpha = 1.0 - smoothstep(0.0, softness, sdf);
@@ -778,7 +760,7 @@ void main() {
     // Edge distance for rainbow
     float edgeDistance = smoothstep(-softness, softness, sdf);
     
-    // Hue shift based on X position (along the wave) + edge distance
+    // Hue shift based on X position + edge distance
     float hueShift = (uv.x * 0.5 + 0.5) + edgeDistance * 0.3;
     
     // Add noise for texture
@@ -790,10 +772,8 @@ void main() {
     // Blend: dark center, rainbow edges
     vec3 finalColor = mix(vec3(0.0), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
     
-    // Film Grain / Noise Effect (Global for wave)
+    // Film Grain
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
-    
-    // Add subtle grain to the color
     finalColor += vec3(filmGrain * 0.05);
     
     // Overlay Noise
@@ -801,13 +781,29 @@ void main() {
     vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5);
     finalColor = blendOverlay(finalColor, noiseLayer);
     
-    // Overall transparency (User request: "Lower overall opacity")
+    // Overall transparency
     float globalOpacity = 0.85;
 
-    // Right edge partial fade (User request: "Lower opacity partially only on right edge")
-    // vUv.x goes from 0 (left) to 1 (right)
-    // Fade starts at 60% width and goes down to 30% opacity at the right edge
-    float rightFade = 1.0 - smoothstep(0.5, 1.0, vUv.x) * 0.7;
+    // Right edge partial fade with CRACKED EFFECT
+    // Use Voronoi noise to create a cracked/cellular pattern mask
+    float cracks = voronoi(uv * 10.0 + vec2(12.34)); // Scale 10 for cell size
+    
+    // Invert voronoi to get the "cell borders" or "cells"
+    // voronoi returns distance to center (0 at center, 1 at edge)
+    // We want cracks to be transparent or visible?
+    // "Transparent parts look cracked" -> The alpha mask should have a cracked pattern
+    
+    // Mix the smooth fade with the crack pattern
+    // Smooth fade: 1.0 -> 0.0 from left to right
+    float smoothFade = 1.0 - smoothstep(0.4, 1.2, vUv.x);
+    
+    // Apply crack pattern to the fade
+    // High contrast cracks
+    float crackPattern = smoothstep(0.2, 0.8, cracks); 
+    
+    // Combine: The fade is modulated by the cracks
+    // As it fades out, it breaks into cracks first
+    float rightFade = smoothFade * (0.5 + 0.5 * crackPattern);
     
     float finalAlpha = baseAlpha * globalOpacity * rightFade;
 
