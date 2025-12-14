@@ -774,15 +774,12 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; 
     
     // Wave parameters
-    float amplitude = 0.15;
-    float frequency = 1.8;   // Frequency for standard wave
+    float amplitude = 0.05; // Reduced from 0.15 (User: "smaller mountain/valley")
+    float frequency = 0.8;  // Reduced from 1.8 (User: "Spread horizontally")
     float thickness = 0.08;
     float lineSpacing = 0.3;
     
-    // ZIGZAG FUNCTION (Triangle Wave) -> Switched back to Sine Wave ("Return to Wave")
-    // User request: "波に戻して" (Return to Wave)
-    // This implies reverting the zigzag/triangle shape to a standard sine wave
-    
+    // Wave function (Sine Wave)
     float zigzag = sin(uv.x * frequency * 6.28318);
     
     // Define 3 lines
@@ -811,7 +808,10 @@ void main() {
     vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.93 + edgeNoise * 0.15));
     
     // Blend: dark center, rainbow edges
-    vec3 finalColor = mix(vec3(0.0), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
+    // Ensure center isn't purely black if it looks weird, but design calls for dark center.
+    // Let's boost the color slightly in the center to ensure visibility if blended
+    vec3 centerColor = vec3(0.1); 
+    vec3 finalColor = mix(centerColor, rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
     
     // Film Grain
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
@@ -825,65 +825,28 @@ void main() {
     // Overall transparency
     float globalOpacity = 0.85;
 
-    // Right edge DISSOLVE EFFECT (Ultra-Fine Natural Gradient)
-    // User request: "More fine and detailed cracking", "Natural transparent gradient", "Fix 60% transparency issue"
+    // Right edge DISSOLVE EFFECT (Simplified & Clean)
+    // User request: "Unnatural", "Blend/Aberration gone?"
+    // Reverting to a cleaner Voronoi cut without the "ghostly" fade that might look muddy.
     
-    // 1. High-Detail Noise Map (4 Layers for "Seisai" detail)
-    float n1 = voronoi(uv * 10.0);  // Base chunks
-    float n2 = voronoi(uv * 30.0);  // Medium cracks
-    float n3 = snoise(uv * 120.0);  // Fine sand
-    float n4 = snoise(uv * 300.0);  // Micro dust
-    
-    // Mix with domain warping for organic flow
-    vec2 warp = vec2(snoise(uv * 5.0), snoise(uv * 5.0 + 10.0)) * 0.05;
-    vec2 warpedUv = uv + warp;
-    
-    // Re-sample base layers with warp
-    float baseNoise = voronoi(warpedUv * 10.0);
-    float midNoise = voronoi(warpedUv * 35.0);
-    
-    // Combine: Heavily weighted towards fine details for "Seisai" look
-    // Normalize snoise (-1..1) to 0..1
-    float fineNoise = n3 * 0.5 + 0.5;
-    float microNoise = n4 * 0.5 + 0.5;
-    
-    // Composite noise map
-    float erosionMap = baseNoise * 0.3 + midNoise * 0.3 + fineNoise * 0.2 + microNoise * 0.2;
+    // 1. Clean Noise Map
+    float chunks = voronoi(uv * 6.0); // Big geometric chunks
+    float grit = snoise(uv * 30.0);   // Fine detail
+    float noiseMap = chunks * 0.8 + grit * 0.2; // Dominated by chunks
     
     // 2. Gradient (Lifespan)
-    // User noted "right 60% is transparent". 
-    // Shift the fade start much further right to keep more solid wave.
-    // Start fading at 40% (0.4), end at 95% (0.95)
-    float fadeStart = 0.4;
+    // Keep solid on left, fade on right
+    float fadeStart = 0.3;
     float fadeEnd = 0.95;
+    float lifespan = 1.0 - smoothstep(fadeStart, fadeEnd, vUv.x);
     
-    // Progress 0.0 (Left/Solid) -> 1.0 (Right/Invisible)
-    float progress = smoothstep(fadeStart, fadeEnd, vUv.x);
-    
-    // 3. Visibility Logic
-    // We want a "Natural transparent gradient".
-    // Instead of harsh binary step, use smoothstep for softer edges on cracks
-    // As progress increases, the threshold rises, eating away more noise.
-    
-    float threshold = progress;
-    // Softness of the crack edges
-    float crackSoftness = 0.05; 
-    
-    // Determine visibility: 1.0 if noise > threshold, 0.0 if noise < threshold
-    float intactAmount = smoothstep(threshold, threshold + crackSoftness, erosionMap);
-    
-    // 4. Alpha Blending
-    // "Eroded" parts (intactAmount = 0) should be barely visible but fading.
-    // "Intact" parts (intactAmount = 1) are full opacity.
-    
-    // Faint ghost opacity for eroded parts, fading to 0 at the very end
-    float ghostOpacity = 0.1 * (1.0 - progress); 
-    
-    // Combine: Intact parts get 1.0, Eroded parts get ghostOpacity
-    float visibility = mix(ghostOpacity, 1.0, intactAmount);
+    // 3. Dissolve Threshold
+    // Clean cut: if noiseMap > lifespan, discard.
+    // Use smoothstep for anti-aliased edge but keep it sharp (0.05 width)
+    float dissolve = smoothstep(noiseMap, noiseMap + 0.05, lifespan);
     
     // Apply Global Opacity
-    float finalAlpha = baseAlpha * globalOpacity * visibility;
+    float finalAlpha = baseAlpha * globalOpacity * dissolve;
 
     // Discard only if completely invisible
     if (finalAlpha < 0.001) discard;
