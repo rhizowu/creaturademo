@@ -382,7 +382,9 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    <mesh position={[0, -1.3, 0.1]}>
+    // 画像の位置を調整 (y: -0.8)
+    // 画像の高さが約1.6なので、中心を-0.8にすると上端がちょうどy=0（画面中央）付近に来ます
+    <mesh position={[0, -0.8, 0.1]}>
       <planeGeometry args={[1.092, 1.638]} />
       <shaderMaterial
         ref={materialRef}
