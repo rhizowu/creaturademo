@@ -363,13 +363,23 @@ void main() {
     
     // Strength of aberration - increases with distance from center
     // This matches standard lens distortion chromatic aberration
-    // Animate the strength with a slow breathing wave + fast, sharp glitches
+    // Animate the strength with a slow breathing wave + RANDOM fast glitches
     float breath = sin(uTime * 1.5) * 0.5 + 0.5; // 0.0 to 1.0 slow wave
     
-    // "Faster" glitch: Higher frequency time, sharper threshold
-    // Multiplying two high-freq sines creates irregular spacing
-    float highFreq = sin(uTime * 60.0) * sin(uTime * 25.0); 
-    float glitch = smoothstep(0.85, 1.0, highFreq); // Sharp spikes
+    // Random glitch using hash function for non-periodic behavior
+    // We sample randomness at 20fps and 50fps
+    float glitchTime = uTime * 20.0; 
+    float r = fract(sin(floor(glitchTime) * 12.9898) * 43758.5453);
+    
+    // Main Glitch: Threshold -> only glitch ~5% of the time, but completely random
+    float mainGlitch = step(0.95, r) * r; // 0.0 or 0.95-1.0 range
+    
+    // Micro Glitch: Faster, sharper, rarer (2% chance)
+    float r2 = fract(sin(floor(uTime * 60.0) * 78.233) * 43758.5453);
+    float microGlitch = step(0.98, r2) * 0.5;
+    
+    // Combine glitches
+    float glitch = max(mainGlitch, microGlitch);
     
     // Base strength 0.015, varying slightly with breath, spiking with glitch
     // Glitch adds significant displacement (0.05) for a "jump" effect
