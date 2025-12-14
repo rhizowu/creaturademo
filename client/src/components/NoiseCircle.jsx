@@ -192,10 +192,12 @@ const TextOverlay = () => {
     }
 
     if (meshRef.current) {
-      // Smooth movement logic (removed stepping)
-      // Slower, smoother floating motion
-      const noiseX = Math.sin(time * 0.5) * 0.02 + Math.sin(time * 0.3 + 2.0) * 0.015;
-      const noiseY = Math.cos(time * 0.4) * 0.02 + Math.cos(time * 0.25 + 1.5) * 0.015;
+      // "A little bit kakukaku" - quantized time
+      // Updates roughly 8 times per second for a stop-motion feel
+      const stepTime = Math.floor(time * 8.0) / 8.0; 
+      
+      const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
+      const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
       
       // Base position: Top-Left
       // Previous was [-0.2, 0.05], moved further left and up
