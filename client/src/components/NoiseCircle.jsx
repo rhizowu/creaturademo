@@ -829,9 +829,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Reverted to Bottom Center/Right (Original)
+    // Position: Reverted to Bottom Center/Right (Original) + Moved Right 20px (approx 0.03)
     // z = 0.6
-    <mesh position={[0.12, -0.18, 0.6]} renderOrder={999}>
+    <mesh position={[0.15, -0.18, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
