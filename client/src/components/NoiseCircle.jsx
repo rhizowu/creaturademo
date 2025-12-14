@@ -363,15 +363,29 @@ const ShaderDonut = () => {
 const ImageDisplay = () => {
   const materialRef = useRef(null);
   const textureRef = useRef(null);
-  
-  const uniforms = useMemo(() => {
+  const uniformsRef = useRef({
+    uTexture: { value: null },
+    uCircleRadius: { value: 0.45 }
+  });
+
+  useMemo(() => {
     const loader = new TextureLoader();
-    const texture = loader.load('/ikuko_nagao_1765695285188.png');
-    textureRef.current = texture;
-    return {
-      uTexture: { value: texture },
-      uCircleRadius: { value: 0.45 } // 90% of circle boundary
-    };
+    loader.load(
+      '/ikuko_nagao_1765695285188.png',
+      (texture) => {
+        textureRef.current = texture;
+        if (uniformsRef.current) {
+          uniformsRef.current.uTexture.value = texture;
+          if (materialRef.current) {
+            materialRef.current.uniforms.uTexture.value = texture;
+          }
+        }
+      },
+      undefined,
+      (error) => {
+        console.error('Failed to load image texture:', error);
+      }
+    );
   }, []);
 
   return (
@@ -381,7 +395,7 @@ const ImageDisplay = () => {
         ref={materialRef}
         vertexShader={imageVertexShader}
         fragmentShader={imageFragmentShader}
-        uniforms={uniforms}
+        uniforms={uniformsRef.current}
         transparent={true}
       />
     </mesh>
