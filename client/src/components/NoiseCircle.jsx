@@ -979,7 +979,7 @@ void main() {
     // Wave parameters
     float amplitude = 0.15; // User request: 0.15
     float frequency = 0.7;  // 15% bigger (wider) -> lower frequency
-    float thickness = 0.03; // Significantly thinner (was 0.092)
+    float thickness = 0.045; // Slightly thicker (0.03 -> 0.045)
     float lineSpacing = 0.345; // 15% wider spacing
     
     // Wave function (Sine Wave)
