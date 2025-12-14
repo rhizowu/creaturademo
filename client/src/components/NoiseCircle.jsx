@@ -751,16 +751,17 @@ void main() {
     
     // Hue shift based on position
     float angle = atan(uv.y, uv.x);
-    float hueShift = (angle * 0.5 + 0.5) + shapeNoise * 0.3;
     
     // Add noise for texture
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
     
-    // Rainbow color
-    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.93 + edgeNoise * 0.15));
+    // White color instead of rainbow
+    // Use high value (1.0) for white. Can add slight tint if needed.
+    // User requested removal of chromatic aberration (interpreted as rainbow effect here)
+    vec3 whiteColor = vec3(1.0, 1.0, 1.0);
     
-    // Blend: dark center (transparent-ish), rainbow edges
-    vec3 finalColor = mix(vec3(0.0), rainbowColor, 0.8); // Mostly rainbow color for the thin line
+    // Blend: dark center (transparent-ish), white edges
+    vec3 finalColor = mix(vec3(0.0), whiteColor, 0.8); 
     
     // Apply alpha
     float alpha = baseAlpha;
