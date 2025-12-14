@@ -775,12 +775,20 @@ void main() {
     
     // Wave parameters
     float amplitude = 0.15;
-    float frequency = 1.8;   // Lower frequency for wider/flatter mountains (User request: "Widen angle")
+    float frequency = 1.8;   // Lower frequency for wider/flatter mountains
     float thickness = 0.08;
     float lineSpacing = 0.3;
     
     // ZIGZAG FUNCTION (Triangle Wave)
-    float zigzag = (abs(fract(uv.x * frequency) - 0.5) * 4.0 - 1.0);
+    // Create a raw triangle wave
+    float rawZigzag = (abs(fract(uv.x * frequency) - 0.5) * 4.0 - 1.0);
+    
+    // Create a smoother sine wave
+    float sinWave = sin(uv.x * frequency * 6.28318);
+    
+    // Blend them to get "slightly smooth" zigzag (User request: "slightly smooth")
+    // 60% triangle, 40% sine
+    float zigzag = mix(rawZigzag, sinWave, 0.4);
     
     // Define 3 lines
     float d1 = abs(uv.y - (-lineSpacing) - amplitude * zigzag) - thickness;
@@ -822,25 +830,40 @@ void main() {
     // Overall transparency
     float globalOpacity = 0.85;
 
-    // Right edge CRACKED/CRUMBLING fade
-    // User request: "Cracks in transparent part", "Not white balls"
+    // Right edge DISSOLVE EFFECT (Cracked/Broken fade)
+    // Reference: Creatura dissolve
+    // Technique: Use noise texture threshold to "eat away" the shape
     
-    // Use Voronoi to create "chunks" or "cells"
-    float cells = voronoi(uv * 6.0); // Scale down for larger chunks
+    // 1. Noise Pattern for dissolve (High frequency for fine cracks)
+    // Voronoi gives the cellular/broken glass look
+    float cellNoise = voronoi(uv * 8.0); 
     
-    // Create a dissolve mask
-    // We want to fade from Left (1.0) to Right (0.0)
-    // But we modify the threshold with the cell pattern to make it break apart
+    // 2. Erosion Map
+    // Combine macro noise with micro details
+    float macroNoise = snoise(uv * 5.0 + 100.0) * 0.5 + 0.5;
+    float microNoise = voronoi(uv * 15.0);
+    float erosionMap = mix(macroNoise, microNoise, 0.6);
     
-    // Gradient from left to right (starts fading at 40%, fully gone by 100%)
-    float gradient = smoothstep(1.0, 0.3, vUv.x); 
+    // 3. Gradient for the fade (left to right)
+    // Start fading at x=0.0, end at x=0.8
+    // We want full visibility on left, so high value on left.
+    // Let's use a "Lifespan" value: 1.0 (left) -> 0.0 (right)
+    float lifespan = 1.0 - smoothstep(0.0, 0.9, vUv.x);
     
-    // Apply the cell pattern to "eat away" at the gradient
-    // As gradient decreases, we need higher cell value to survive
-    // This creates a "crumbling" edge
-    float crumble = smoothstep(0.4, 0.6, gradient + (cells * 0.5));
+    // 4. Dissolve Threshold
+    // If erosionMap > lifespan, discard.
+    // Or rather: visible if erosionMap < lifespan?
+    // Let's calibrate:
+    // Left (lifespan 1.0): erosionMap (0..1) < 1.0 -> always true (visible)
+    // Right (lifespan 0.0): erosionMap (0..1) < 0.0 -> always false (invisible)
+    // Middle: erosionMap < 0.5 -> 50% chance visible
     
-    float finalAlpha = baseAlpha * globalOpacity * crumble;
+    float dissolve = step(erosionMap, lifespan);
+    
+    // Edge Highlight (Optional, to emphasize the crack)
+    // float edge = step(erosionMap, lifespan) - step(erosionMap, lifespan - 0.05);
+    
+    float finalAlpha = baseAlpha * globalOpacity * dissolve;
 
     if (finalAlpha < 0.01) discard;
     
