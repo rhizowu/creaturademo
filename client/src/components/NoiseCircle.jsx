@@ -204,7 +204,8 @@ const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0 }) => {
       // "A little bit kakukaku" - quantized time
       // Add seed to time offset so they don't move in perfect sync
       const timeOffset = seed * 10.0;
-      const stepTime = Math.floor((time + timeOffset) * 8.0) / 8.0; 
+      // Reduced from 8.0 to 4.0 for more "kakukaku" (jerky) animation
+      const stepTime = Math.floor((time + timeOffset) * 4.0) / 4.0; 
       
       const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
       const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
@@ -829,7 +830,10 @@ void main() {
     
     // 1. Texture Map (High Frequency Simplex Noise for Sand/Chalk look)
     // Scale 150.0 gives a fine, sandy texture. 
-    float sand = snoise(uv * 150.0); 
+    // Animate the noise to make it "chirachira" (flicker/flutter)
+    // Using quantized time step to make it flicker abruptly like old film/noise
+    float timeStep = floor(uTime * 15.0); 
+    float sand = snoise(uv * 150.0 + vec2(timeStep * 10.0)); 
     
     // 2. Region Mask (Where to apply the effect)
     // Start applying from x=0.2, fully active by x=0.9
