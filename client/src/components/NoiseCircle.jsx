@@ -740,8 +740,8 @@ void main() {
     // No rotation needed as calculation starts from PI/2 (Top)
     float distToLine = sdPentagram(uv, radius); 
     
-    // Thickness: User requested 0.003
-    float thickness = 0.003 + shapeNoise * 0.001; 
+    // Thickness: User requested thicker (0.003 -> 0.006)
+    float thickness = 0.006 + shapeNoise * 0.001; 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
     float starDist = distToLine - thickness;
