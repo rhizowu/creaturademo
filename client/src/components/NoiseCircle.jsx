@@ -87,10 +87,13 @@ void main() {
 // --- Image Display Shader ---
 const imageVertexShader = `
 varying vec2 vUv;
+varying vec3 vWorldPosition;
 
 void main() {
   vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+  vWorldPosition = worldPosition.xyz;
+  gl_Position = projectionMatrix * viewMatrix * worldPosition;
 }
 `;
 
@@ -98,18 +101,20 @@ const imageFragmentShader = `
 uniform sampler2D uTexture;
 
 varying vec2 vUv;
+varying vec3 vWorldPosition;
 
 void main() {
-    // Circular clip mask to match circle boundary
-    vec2 centered = vUv * 2.0 - 1.0;
-    if (length(centered) > 1.0) {
+    // World Space Circular Mask (Clipping to the main circle container)
+    // Radius ~0.8 corresponds to the 512px circle boundary in this camera setup
+    if (length(vWorldPosition.xy) > 0.8) {
         discard;
     }
     
     // Sample texture with alpha channel preserved
     vec4 texColor = texture2D(uTexture, vUv);
-    // Only render where texture is not transparent
-    if (texColor.a < 0.1) {
+    
+    // Stricter alpha threshold to prevent faint background noise from occluding the donut
+    if (texColor.a < 0.3) {
         discard;
     }
     gl_FragColor = texColor;
