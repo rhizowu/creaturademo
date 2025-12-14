@@ -762,7 +762,7 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
     // Star parameters
-    float size = 0.21; // Slightly larger (was 0.18)
+    float size = 0.18; // Slightly larger (was 0.18)
     
     // Add Simplex Noise to distort the shape (Organic feel like donut)
     float shapeNoise = snoise(uv * 12.0 + uTime * 0.5); 
