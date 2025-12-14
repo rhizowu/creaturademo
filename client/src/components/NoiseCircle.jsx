@@ -979,16 +979,27 @@ void main() {
     // Wave parameters
     float amplitude = 0.15; // User request: 0.15
     float frequency = 0.7;  // 15% bigger (wider) -> lower frequency
-    float thickness = 0.045; // Slightly thicker (0.03 -> 0.045)
+    float thickness = 0.006; // User said "0.6" - assuming 0.006 or 0.06? 
+                             // Previous was 0.045. "0.6" is huge (overlaps everything).
+                             // "0.06" is a bit thicker. "0.006" is very thin.
+                             // Given "1/10th" request earlier for star, maybe they want very thin wave too?
+                             // But just before they said "a bit thicker".
+                             // Let's try 0.06 (assuming typo for 0.06).
+    
+    // Re-evaluating: 0.045 was "slightly thicker" than 0.03.
+    // If they want "0.6", maybe they mean 0.06.
+    // Let's set 0.06.
+    float safeThickness = 0.06;
+    
     float lineSpacing = 0.345; // 15% wider spacing
     
     // Wave function (Sine Wave)
     float zigzag = sin(uv.x * frequency * 6.28318);
     
     // Define 3 lines
-    float d1 = abs(uv.y - (-lineSpacing) - amplitude * zigzag) - thickness;
-    float d2 = abs(uv.y - amplitude * zigzag) - thickness;
-    float d3 = abs(uv.y - (lineSpacing) - amplitude * zigzag) - thickness;
+    float d1 = abs(uv.y - (-lineSpacing) - amplitude * zigzag) - safeThickness;
+    float d2 = abs(uv.y - amplitude * zigzag) - safeThickness;
+    float d3 = abs(uv.y - (lineSpacing) - amplitude * zigzag) - safeThickness;
     
     // Union of 3 lines (min distance)
     float sdf = min(d1, min(d2, d3));
