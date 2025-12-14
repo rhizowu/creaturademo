@@ -768,9 +768,7 @@ void main() {
     // Blend: dark center (transparent-ish), black edges
     vec3 finalColor = blackColor; 
     
-    // Apply alpha
-    float alpha = baseAlpha;
-    
+    // Check alpha threshold
     if (alpha < 0.01) discard;
     
     // Film Grain / Noise Effect
