@@ -774,7 +774,7 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; 
     
     // Wave parameters
-    float amplitude = 0.08; // User request: 0.08
+    float amplitude = 0.1; // User request: 0.1
     float frequency = 0.8;
     float thickness = 0.08;
     float lineSpacing = 0.3;
@@ -823,38 +823,34 @@ void main() {
     // Overall transparency
     float globalOpacity = 0.85;
 
-    // Right edge TEXTURE EFFECT (Not disappearing)
-    // User request: "Not disappearing", "Reference doesn't disappear"
-    // Instead of fading out, we apply a "dry brush" or "distorted glass" texture on the right side.
+    // Right edge TEXTURE EFFECT (Dry Brush / Chalk / Sand)
+    // User request: "White balls again", "Reference uses Voronoi?" -> Reference uses grain/white noise.
+    // We switch from Voronoi (cells/balls) to High-Frequency Noise (Sand/Chalk).
     
-    // 1. Texture Map (Voronoi for cellular look)
-    float cells = voronoi(uv * 15.0); 
+    // 1. Texture Map (High Frequency Simplex Noise for Sand/Chalk look)
+    // Scale 150.0 gives a fine, sandy texture. 
+    float sand = snoise(uv * 150.0); 
     
     // 2. Region Mask (Where to apply the effect)
-    // Start applying from x=0.2, fully active by x=0.8
-    float effectRegion = smoothstep(0.2, 0.9, vUv.x);
+    // Start applying from x=0.2, fully active by x=0.9
+    float effectRegion = smoothstep(0.2, 0.95, vUv.x);
     
-    // 3. Modulate Alpha/Color based on texture
-    // Instead of discarding, we reduce alpha to make it semi-transparent/scratchy
-    // In the reference, it looks like the ink is running out or getting scratchy.
+    // 3. Modulate Alpha based on texture
+    // Instead of cellular holes, we want a rough, scratchy surface.
+    // Map sand (-1..1) to opacity factor.
+    // Where sand is low, we reduce opacity.
     
-    // Map cells (0..1) to an alpha factor.
-    // High cell value = maintained opacity. Low cell value = reduced opacity.
-    // We mix between "Full Opacity" and "Textured Opacity" based on effectRegion.
+    float roughness = 0.6; // How strong the dry brush effect is
+    float textureMod = mix(1.0, smoothstep(-0.2, 0.6, sand), roughness * effectRegion);
     
-    float texturedAlpha = smoothstep(0.2, 0.6, cells); // Threshold the noise to create holes/scratches
-    texturedAlpha = mix(0.3, 1.0, texturedAlpha); // Don't go to 0, minimum 0.3 opacity
+    // Ensure it doesn't disappear completely, just gets very scratchy/faint
+    // Mix with a base minimum opacity so the shape is always somewhat visible
+    float finalMod = mix(textureMod, 1.0, 1.0 - effectRegion); 
     
-    // Apply texture only in the effect region
-    float alphaMod = mix(1.0, texturedAlpha, effectRegion);
-    
-    // 4. Color Distortion in the textured region (Optional)
-    // Maybe desaturate or darken slightly where it's textured?
-    // finalColor = mix(finalColor, finalColor * 0.8, effectRegion * (1.0 - texturedAlpha));
-    
-    float finalAlpha = baseAlpha * globalOpacity * alphaMod;
+    // Apply Global Opacity
+    float finalAlpha = baseAlpha * globalOpacity * finalMod;
 
-    // Standard alpha cleanup
+    // Discard only if completely invisible
     if (finalAlpha < 0.01) discard;
     
     gl_FragColor = vec4(finalColor, finalAlpha);
