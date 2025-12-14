@@ -31,7 +31,7 @@ export default function Home() {
   return (
     <div
       ref={containerRef}
-      className="w-screen h-screen bg-white flex items-center justify-center overflow-hidden"
+      className="w-screen h-screen bg-white flex items-center justify-center"
     >
       <div
         ref={circleRef}

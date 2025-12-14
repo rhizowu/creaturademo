@@ -55,6 +55,13 @@ void main() {
     
     // Show only the grain particles with transparency (black particles)
     float particleAlpha = abs(grain) * uGrainStrength;
+    
+    // Circular mask
+    vec2 pos = uv * 2.0 - 1.0;
+    if (length(pos) > 0.98) {
+        discard;
+    }
+
     vec3 particleColor = vec3(0.0);  // Black particles
 
     gl_FragColor = vec4(particleColor, particleAlpha);
@@ -342,7 +349,7 @@ const ShaderDonut = () => {
   });
 
   return (
-    <mesh ref={meshRef} position={[0, 0, 0.0]}>
+    <mesh ref={meshRef} position={[0, 0, 0.0]} scale={[2, 2, 1]}>
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}
@@ -382,8 +389,8 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    <mesh position={[0, -0.4, 0.1]}>
-      <planeGeometry args={[1.092, 1.638]} />
+    <mesh position={[0, -1.2, 0.1]}>
+      <planeGeometry args={[2.184, 3.276]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={imageVertexShader}
@@ -397,12 +404,14 @@ const ImageDisplay = () => {
 
 export default function NoiseCircle() {
   return (
-    <div className="w-full h-full rounded-full overflow-hidden relative">
-      <Canvas camera={{ position: [0, 0, 1] }}>
-        <ImageDisplay />
-        <ShaderDonut />
-        <NoiseBackground />
-      </Canvas>
+    <div className="relative w-full h-full">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[512px] h-[800px]">
+        <Canvas camera={{ position: [0, 0, 2] }}>
+          <ImageDisplay />
+          <ShaderDonut />
+          <NoiseBackground />
+        </Canvas>
+      </div>
     </div>
   );
 }
