@@ -733,19 +733,28 @@ void main() {
     float distToLine = sdPentagram(uv, radius); 
     
     // Thickness: User requested 1/10th of previous size (0.04 -> 0.004)
-    // Then thicker (0.012). Now "a bit thinner".
-    float thickness = 0.008 + shapeNoise * 0.001; // Reduced from 0.012 to 0.008 
+    // Then thicker (0.012). Then thinner (0.008).
+    float thickness = 0.008 + shapeNoise * 0.001; 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
     // distance is always positive, so we just check if it's less than thickness
     float starDist = distToLine - thickness;
     
-    float softness = 0.002; // Sharper edge for thin lines
+    // User requested "Blur" or "Noisy Fade (Kasure)"
+    // Increased softness for blur effect (0.002 -> 0.03)
+    float softness = 0.03; 
     
-    // Create smooth edge
-    // if starDist < 0, we are inside the line. 
-    // smoothstep from 0 to softness gives alpha fade at edge.
+    // Create smooth edge (Blur)
     float baseAlpha = 1.0 - smoothstep(0.0, softness, starDist);
+    
+    // Noisy Fade / Kasure effect (Chalky texture)
+    // Use high frequency noise to create random gaps/fading
+    float kasureNoise = snoise(uv * 200.0 + vec2(uTime * 0.0)); // Static-ish grain
+    // Modulate alpha: maintain base visibility but erode with noise
+    float kasureMod = smoothstep(-0.4, 0.5, kasureNoise);
+    
+    // Apply kasure to alpha (mix of blur and grainy texture)
+    float alpha = baseAlpha * (0.5 + 0.5 * kasureMod);
     
     // Edge distance for rainbow (using the distance field directly)
     // We want the rainbow to be on the line itself
@@ -795,11 +804,11 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - Moved down to be slightly cut off
-    // y = -0.38 (Moved down from -0.22)
+    // Position: Bottom Center - Moved up to -0.1 as requested
+    // y = -0.1 (Center-low)
     // z = 0.5 (Safely in front)
     // renderOrder = 999 (Force top)
-    <mesh position={[0, -0.38, 0.5]} renderOrder={999}>
+    <mesh position={[0, -0.1, 0.5]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
