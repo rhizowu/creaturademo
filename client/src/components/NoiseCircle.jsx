@@ -1188,14 +1188,15 @@ const ImageDisplay = () => {
 export default function NoiseCircle() {
   // Generate configuration for 5 random text overlays
   const textOverlays = useMemo(() => {
-    // 5 distinct zones. User requested restoring Top Right (was "deleted" effectively).
-    // Donut is at (0.61, 0.61) with large hole.
-    // Placing Top Right at (0.35, 0.35) puts it somewhat inside the hole or near inner edge, avoiding the main ring.
+    // 5 distinct zones. User requested moving Top Right to "330 degrees" to avoid donut.
+    // 330 degrees (assuming 0 is Right, CCW) is -30 degrees (Bottom Right).
+    // Donut is at Top Right (approx 45 degrees).
+    // Moving this item to Bottom Right avoids the donut.
     const basePositions = [
       [-0.25, 0.55, 0.15],  // Top Left
-      [0.35, 0.35, 0.14],   // Top Right (Restored)
+      [0.45, -0.25, 0.14],  // "Top Right" moved to 330 deg (Bottom Right area)
       [-0.6, 0.0, 0.14],    // Left Center
-      [0.35, -0.5, 0.15],   // Bottom Right
+      [0.35, -0.5, 0.15],   // Bottom Right (Existing, lower)
       [-0.45, -0.45, 0.15]  // Bottom Left
     ];
     
