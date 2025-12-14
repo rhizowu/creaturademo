@@ -53,10 +53,12 @@ void main() {
         interaction
     );
     
-    vec3 color = vec3(0.98);
-    color -= vec3(grain * uGrainStrength);
+    // Render only the grain particles with transparency, not the full background
+    float grainIntensity = abs(grain) * uGrainStrength;
+    vec3 color = vec3(1.0);
+    float alpha = grainIntensity * 0.6;
 
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(color, alpha);
 }
 `;
 
