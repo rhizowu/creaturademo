@@ -1,6 +1,6 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Vector2, TextureLoader } from 'three';
+import { Vector2, TextureLoader, MultiplyBlending } from 'three';
 
 // --- Background Noise Shader (Unchanged) ---
 const bgFragmentShader = `
@@ -778,17 +778,27 @@ void main() {
     
     // Check alpha threshold
     if (alpha < 0.01) discard;
+
+    // For Multiply Blending:
+    // We want white (1.0) to be transparent (no effect on multiply)
+    // We want black (0.0) to be opaque (full darken)
+    // So we invert the alpha to get the grayscale value
+    // High alpha (opaque star) -> Low color (Black)
+    // Low alpha (transparent) -> High color (White)
+    vec3 multiplyColor = vec3(1.0 - alpha);
     
-    // Film Grain / Noise Effect
+    // Add noise/texture to the ink itself
+    // If we want grain in the ink, we lighten the black parts (add to multiplyColor)
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
-    finalColor += vec3(filmGrain * 0.1);
     
-    // Global Overlay Noise
-    float overlayNoise = snoise(uv * 800.0 + uTime * 5.0);
-    vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5);
-    finalColor = blendOverlay(finalColor, noiseLayer);
+    // Add grain to the ink (making it less dense/black in spots)
+    multiplyColor += vec3(filmGrain * 0.2);
     
-    gl_FragColor = vec4(finalColor, alpha);
+    // Clamp to valid range
+    multiplyColor = clamp(multiplyColor, 0.0, 1.0);
+    
+    // Output with alpha 1.0 because Multiply blending uses RGB values
+    gl_FragColor = vec4(multiplyColor, 1.0);
 }
 `;
 
@@ -819,6 +829,7 @@ const ShaderStar = () => {
         uniforms={uniforms}
         transparent={true}
         depthWrite={false}
+        blending={MultiplyBlending}
       />
     </mesh>
   );
