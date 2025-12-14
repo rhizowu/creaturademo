@@ -530,8 +530,13 @@ void main() {
     float finalOuterThickness = mix(outerThickness, localEnlargedThickness, intersectionMagnitude);
     
     // Calculate radius and thickness for SDF - uniform across all angles
-    float radius = innerRadius + finalOuterThickness / 2.0;
-    float thickness = finalOuterThickness / 2.0;
+    // Add Simplex Noise to distort the shape (Organic feel)
+    float shapeNoise = snoise(uv * 4.0 + uTime * 0.5); // Low frequency noise for shape
+    
+    // Calculate radius and thickness for SDF - modulated by noise
+    float radius = innerRadius + finalOuterThickness / 2.0 + shapeNoise * 0.02; // Distort radius
+    float thickness = finalOuterThickness / 2.0 + shapeNoise * 0.01; // Vary thickness slightly
+    
     float softness = 0.08;
     
     // Base SDF calculation
