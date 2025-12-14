@@ -755,13 +755,11 @@ void main() {
     // Add noise for texture
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
     
-    // White color instead of rainbow
-    // Use high value (1.0) for white. Can add slight tint if needed.
-    // User requested removal of chromatic aberration (interpreted as rainbow effect here)
-    vec3 whiteColor = vec3(1.0, 1.0, 1.0);
+    // Black color instead of white
+    vec3 blackColor = vec3(0.0, 0.0, 0.0);
     
-    // Blend: dark center (transparent-ish), white edges
-    vec3 finalColor = mix(vec3(0.0), whiteColor, 0.8); 
+    // Blend: dark center (transparent-ish), black edges
+    vec3 finalColor = blackColor; 
     
     // Apply alpha
     float alpha = baseAlpha;
