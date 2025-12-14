@@ -236,6 +236,19 @@ float snoise(vec2 v){
   return 130.0 * dot(m, g);
 }
 
+// Overlay Blend Mode Function
+float blendOverlay(float base, float blend) {
+    return base < 0.5 ? (2.0 * base * blend) : (1.0 - 2.0 * (1.0 - base) * (1.0 - blend));
+}
+
+vec3 blendOverlay(vec3 base, vec3 blend) {
+    return vec3(
+        blendOverlay(base.r, blend.r),
+        blendOverlay(base.g, blend.g),
+        blendOverlay(base.b, blend.b)
+    );
+}
+
 // HSV to RGB conversion
 vec3 hsv2rgb(vec3 c) {
   vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
@@ -369,6 +382,12 @@ void main() {
     // Blend lens-distorted alpha with grain - both scaled by intersectionMagnitude
     finalColor = mix(finalColor, finalColor + vec3(grainIntensity), intersectionMagnitude * 0.8);
     alpha = mix(alpha * distAlpha, alpha, 1.0 - intersectionMagnitude * 0.3);
+    
+    // ===== GLOBAL OVERLAY NOISE =====
+    // Apply subtle overlay noise to the entire donut for texture
+    float overlayNoise = snoise(uv * 800.0 + uTime * 5.0);
+    vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5); // Intensity 0.2, center 0.5
+    finalColor = blendOverlay(finalColor, noiseLayer);
     
     gl_FragColor = vec4(finalColor, alpha);
 }
