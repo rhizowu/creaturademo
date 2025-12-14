@@ -760,22 +760,6 @@ void main() {
     // Alpha: Ensure base visibility is high (0.6 minimum)
     float alpha = baseAlpha * (0.6 + 0.4 * kasureMod);
     
-    // Edge distance for rainbow (using the distance field directly)
-    // We want the rainbow to be on the line itself
-    float edgeDistance = 1.0 - smoothstep(0.0, thickness * 0.5, distToLine);
-    
-    // Hue shift based on position
-    float angle = atan(uv.y, uv.x);
-    
-    // Add noise for texture
-    float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
-    
-    // Black color instead of white
-    vec3 blackColor = vec3(0.0, 0.0, 0.0);
-    
-    // Blend: dark center (transparent-ish), black edges
-    vec3 finalColor = blackColor; 
-    
     // Check alpha threshold
     if (alpha < 0.01) discard;
 
