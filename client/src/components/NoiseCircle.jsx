@@ -99,6 +99,7 @@ void main() {
 
 const imageFragmentShader = `
 uniform sampler2D uTexture;
+uniform sampler2D uTexture2;
 uniform float uTime;
 
 varying vec2 vUv;
@@ -211,6 +212,33 @@ void main() {
     }
     
     vec3 baseColor = vec3(r, g, b);
+
+    // --- SECOND TEXTURE BLENDING (Text Overlay) ---
+    // Position: Left side of the face (Viewer's left)
+    // Adjust scale and offset to position it correctly
+    vec2 tex2Center = vec2(0.32, 0.65); // Approx left cheek position
+    vec2 tex2Scale = vec2(0.15, 0.15);   // Scale of the text
+    
+    // Calculate UV for the second texture
+    // (vUv - center) / scale + 0.5
+    vec2 uv2 = (vUv - tex2Center) / tex2Scale + 0.5;
+    
+    // Check if within bounds of the second texture
+    if (uv2.x >= 0.0 && uv2.x <= 1.0 && uv2.y >= 0.0 && uv2.y <= 1.0) {
+        vec4 tex2Color = texture2D(uTexture2, uv2);
+        
+        // Blend Mode: Multiply-like mix (Ink effect)
+        // Assume text is black/dark on transparent background
+        // tex2Color.a controls the opacity of the text
+        // Mix baseColor towards tex2Color.rgb based on alpha
+        
+        // Use a slightly reduced alpha to make it look blended into skin (tattoo-like)
+        float blendAlpha = tex2Color.a * 0.85; 
+        
+        // Multiply blending for better integration with skin tone
+        vec3 blendedColor = baseColor * tex2Color.rgb;
+        baseColor = mix(baseColor, blendedColor, blendAlpha);
+    }
     
     // Generate animated noise (Film Grain)
     float noise = snoise(vUv * 800.0 + uTime * 5.0);
@@ -500,6 +528,7 @@ const ImageDisplay = () => {
   const materialRef = useRef(null);
   const uniformsRef = useRef({
     uTexture: { value: null },
+    uTexture2: { value: null },
     uCircleRadius: { value: 0.45 },
     uTime: { value: 0 }
   });
@@ -512,6 +541,7 @@ const ImageDisplay = () => {
 
   useEffect(() => {
     const loader = new TextureLoader();
+    // Load main image
     loader.load(
       '/ikuko_nagao_3_1765703638873.png',
       (texture) => {
@@ -523,9 +553,22 @@ const ImageDisplay = () => {
         }
       },
       undefined,
-      (error) => {
-        console.error('Failed to load image texture:', error);
-      }
+      (error) => console.error('Failed to load main texture:', error)
+    );
+    
+    // Load second image (text overlay)
+    loader.load(
+      '/teki_1765704087024.png',
+      (texture) => {
+        if (uniformsRef.current) {
+          uniformsRef.current.uTexture2.value = texture;
+          if (materialRef.current && materialRef.current.uniforms) {
+            materialRef.current.uniforms.uTexture2.value = texture;
+          }
+        }
+      },
+      undefined,
+      (error) => console.error('Failed to load overlay texture:', error)
     );
   }, []);
 
