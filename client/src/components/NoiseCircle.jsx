@@ -801,9 +801,19 @@ void main() {
     vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5);
     finalColor = blendOverlay(finalColor, noiseLayer);
     
-    if (baseAlpha < 0.01) discard;
+    // Overall transparency (User request: "Lower overall opacity")
+    float globalOpacity = 0.85;
+
+    // Right edge partial fade (User request: "Lower opacity partially only on right edge")
+    // vUv.x goes from 0 (left) to 1 (right)
+    // Fade starts at 60% width and goes down to 30% opacity at the right edge
+    float rightFade = 1.0 - smoothstep(0.5, 1.0, vUv.x) * 0.7;
     
-    gl_FragColor = vec4(finalColor, baseAlpha);
+    float finalAlpha = baseAlpha * globalOpacity * rightFade;
+
+    if (finalAlpha < 0.01) discard;
+    
+    gl_FragColor = vec4(finalColor, finalAlpha);
 }
 `;
 
@@ -825,7 +835,8 @@ const ShaderWave = () => {
   // Moved slightly right (-0.55 instead of -0.7) to show more of the wave shape
   return (
     <mesh ref={meshRef} position={[-0.55, 0, 0.05]} rotation={[0, 0, 0]}>
-      <planeGeometry args={[1.0, 1.0]} />
+      {/* Reduced size by 40% (1.0 -> 0.6) */}
+      <planeGeometry args={[0.6, 0.6]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={waveVertexShader}
