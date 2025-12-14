@@ -365,7 +365,7 @@ const ImageDisplay = () => {
   useEffect(() => {
     const loader = new TextureLoader();
     loader.load(
-      '/ikuko_nagao_1765695285188.png',
+      '/ikuko_nagao_2_1765700066533.png',
       (texture) => {
         if (uniformsRef.current) {
           uniformsRef.current.uTexture.value = texture;
@@ -382,7 +382,7 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    <mesh position={[0, 1, 0.1]}>
+    <mesh position={[0, -0.4, 0.1]}>
       <planeGeometry args={[1.092, 1.638]} />
       <shaderMaterial
         ref={materialRef}
