@@ -581,8 +581,8 @@ void main() {
     }
     
     // Blend: solid dark (pure black) in center, rainbow at edges
-    // User requested Donut Color: Black -> #313c4c (RGB: 49, 60, 76)
-    vec3 centerColor = vec3(49.0/255.0, 60.0/255.0, 76.0/255.0); 
+    // User requested Donut Color: #2e415c (RGB: 46, 65, 92)
+    vec3 centerColor = vec3(46.0/255.0, 65.0/255.0, 92.0/255.0); 
     vec3 finalColor = mix(centerColor, rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
     
     // Apply alpha with Stage 4 adjustment
@@ -1187,7 +1187,7 @@ export default function NoiseCircle() {
     // Donut is at Top Right (approx 45 degrees).
     // Moving this item to Right side avoids the donut.
     const basePositions = [
-      [-0.25, 0.55, 0.15],  // Top Left
+      [-0.15, 0.55, 0.15],  // Top (Moved Right from -0.25 to -0.15)
       [0.45, 0.0, 0.14],    // "Top Right" moved to 350 deg -> Then moved Left-Up
       [-0.52, 0.3, 0.14],   // "Left Center" (180 deg) moved to 150 deg (Top Left side)
       [0.35, -0.5, 0.15],   // Bottom Right
