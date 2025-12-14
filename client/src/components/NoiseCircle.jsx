@@ -755,9 +755,9 @@ void main() {
     // Thicker, lower frequency, horizontal waves
     
     float amplitude = 0.15;  // Larger amplitude for visible wave
-    float frequency = 3.5;   // Lower frequency (fewer cycles)
+    float frequency = 5.0;   // Increased to show more cycles (up and down)
     float thickness = 0.08;  // Much thicker lines
-    float lineSpacing = 0.35; // Wider spacing between lines
+    float lineSpacing = 0.3; // Slightly tighter spacing
     
     // Define 3 lines
     // Line 1 (Bottom): y = -spacing
@@ -822,9 +822,9 @@ const ShaderWave = () => {
   });
 
   // Position: 180 degrees left of circle (x negative)
-  // Adjusted size to be more square-like to match the wave aspect ratio
+  // Moved slightly right (-0.55 instead of -0.7) to show more of the wave shape
   return (
-    <mesh ref={meshRef} position={[-0.7, 0, 0.05]} rotation={[0, 0, 0]}>
+    <mesh ref={meshRef} position={[-0.55, 0, 0.05]} rotation={[0, 0, 0]}>
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
         ref={materialRef}
