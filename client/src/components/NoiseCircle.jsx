@@ -798,9 +798,10 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - y=-0.1
-    // z = 0.6 (Moved slightly more forward to ensure it's on top of everything)
-    <mesh position={[0, -0.1, 0.6]} renderOrder={999}>
+    // Position: Bottom Center - Moved down to -0.25
+    // y = -0.25 (Lower)
+    // z = 0.6
+    <mesh position={[0, -0.25, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
