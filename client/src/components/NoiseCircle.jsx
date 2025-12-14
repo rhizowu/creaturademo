@@ -780,12 +780,13 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center
-    // y = -0.5 (Higher up to be visible)
-    // z = 1.0 (Very close to camera)
-    // renderOrder = 200 (Ensure it renders on top of ImageDisplay and NoiseBackground)
-    <mesh position={[0, -0.5, 1.0]} renderOrder={200}>
-      <planeGeometry args={[0.4, 0.4]} />
+    // Position: Bottom Center - Moved up slightly and increased size significantly to ensure visibility
+    // y = -0.35 (Center-low)
+    // z = 0.5 (Safely in front)
+    // renderOrder = 999 (Force top)
+    <mesh position={[0, -0.35, 0.5]} renderOrder={999}>
+      {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
+      <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={starVertexShader}
