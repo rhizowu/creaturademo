@@ -95,23 +95,12 @@ void main() {
 
 const imageFragmentShader = `
 uniform sampler2D uTexture;
-uniform float uCircleRadius;
 
 varying vec2 vUv;
 
 void main() {
-    vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
-    float dist = length(uv);
-    
-    // Only show within circle boundary
-    if (dist > uCircleRadius) {
-        discard;
-    }
-    
-    // Sample texture with aspect ratio correction
-    vec2 texUv = vUv;
-    vec3 texColor = texture2D(uTexture, texUv).rgb;
-    
+    // Sample texture and display as-is
+    vec3 texColor = texture2D(uTexture, vUv).rgb;
     gl_FragColor = vec4(texColor, 1.0);
 }
 `;
@@ -387,7 +376,7 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    <mesh position={[0, 0, 0.05]}>
+    <mesh position={[0, 0, 0.15]}>
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}
