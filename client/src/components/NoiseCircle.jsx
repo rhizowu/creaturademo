@@ -487,7 +487,7 @@ const ImageDisplay = () => {
   useEffect(() => {
     const loader = new TextureLoader();
     loader.load(
-      '/ikuko_nagao_2_1765703334697.png',
+      '/ikuko_nagao_3_1765703638873.png',
       (texture) => {
         if (uniformsRef.current) {
           uniformsRef.current.uTexture.value = texture;
