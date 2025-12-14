@@ -791,7 +791,8 @@ void main() {
     // Union of 3 lines (min distance)
     float sdf = min(d1, min(d2, d3));
     
-    float softness = 0.02;
+    // Blur effect: Increased softness from 0.02 to 0.06
+    float softness = 0.06;
     
     // Create smooth edge
     float baseAlpha = 1.0 - smoothstep(0.0, softness, sdf);
