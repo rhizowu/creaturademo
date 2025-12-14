@@ -774,10 +774,10 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; 
     
     // Wave parameters
-    float amplitude = 0.1; // User request: 0.1
-    float frequency = 0.8;
-    float thickness = 0.08;
-    float lineSpacing = 0.3;
+    float amplitude = 0.15; // User request: 0.15
+    float frequency = 0.7;  // 15% bigger (wider) -> lower frequency
+    float thickness = 0.092; // 15% thicker
+    float lineSpacing = 0.345; // 15% wider spacing
     
     // Wave function (Sine Wave)
     float zigzag = sin(uv.x * frequency * 6.28318);
