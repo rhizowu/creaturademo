@@ -363,12 +363,17 @@ void main() {
     
     // Strength of aberration - increases with distance from center
     // This matches standard lens distortion chromatic aberration
-    // Animate the strength with a slow breathing wave + occasional glitch
+    // Animate the strength with a slow breathing wave + fast, sharp glitches
     float breath = sin(uTime * 1.5) * 0.5 + 0.5; // 0.0 to 1.0 slow wave
-    float glitch = smoothstep(0.98, 1.0, sin(uTime * 10.0 + sin(uTime * 20.0))); // Occasional spike
+    
+    // "Faster" glitch: Higher frequency time, sharper threshold
+    // Multiplying two high-freq sines creates irregular spacing
+    float highFreq = sin(uTime * 60.0) * sin(uTime * 25.0); 
+    float glitch = smoothstep(0.85, 1.0, highFreq); // Sharp spikes
     
     // Base strength 0.015, varying slightly with breath, spiking with glitch
-    float aberrationStrength = 0.015 + (breath * 0.005) + (glitch * 0.03); 
+    // Glitch adds significant displacement (0.05) for a "jump" effect
+    float aberrationStrength = 0.015 + (breath * 0.005) + (glitch * 0.05); 
     
     // Calculate offsets for Red, Green, Blue channels
     // Red shifts outward, Blue shifts inward (or vice versa)
