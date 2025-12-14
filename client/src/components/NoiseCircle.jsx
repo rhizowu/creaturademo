@@ -290,7 +290,7 @@ const NoiseBackground = () => {
   });
 
   return (
-    <mesh>
+    <mesh position={[0, 0, 0.2]}>
       <planeGeometry args={[2, 2]} />
       <shaderMaterial
         ref={materialRef}
@@ -377,7 +377,7 @@ const ImageDisplay = () => {
 
   return (
     <mesh position={[0, 0, 0.05]}>
-      <planeGeometry args={[0.65, 1.0]} />
+      <planeGeometry args={[1.0, 1.5]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={imageVertexShader}
