@@ -713,8 +713,20 @@ void main() {
     // Modulate size with noise for organic feel
     float radius = size + shapeNoise * 0.01; 
     
+    // Rotate 180 degrees (PI radians) or adjust as needed
+    // Currently uv.x, -uv.y flips Y. 
+    // Let's rotate 36 degrees (PI/5) or similar if it looks tilted.
+    // Standard sdStar5 usually points one vertex up.
+    // Let's try to rotate the UVs to fix "tilted" appearance.
+    
+    float rotAngle = 3.14159 / 10.0; // Rotate 18 degrees to align vertex
+    float c = cos(rotAngle);
+    float s = sin(rotAngle);
+    mat2 rot = mat2(c, -s, s, c);
+    vec2 rotatedUV = rot * vec2(uv.x, -uv.y);
+
     // SDF Calculation for Star
-    float sdf = sdStar5(vec2(uv.x, -uv.y), radius, ratio); // Flip Y for correct orientation
+    float sdf = sdStar5(rotatedUV, radius, ratio); 
     
     // Only outline? Or filled? 
     // Donut is an outline (abs(dist - radius) - thickness).
@@ -723,7 +735,8 @@ void main() {
     // Donut is a ring. A star "object" might imply filled, but "same effect" implies outline/hollow?
     // Let's make it a thick outline star.
     
-    float thickness = 0.04 + shapeNoise * 0.005; // Thickness of the star line
+    // Thickness: User requested 1/10th of previous size (0.04 -> 0.004)
+    float thickness = 0.004 + shapeNoise * 0.0005; // Thickness of the star line
     float starDist = abs(sdf) - thickness;
     
     float softness = 0.02;
@@ -780,11 +793,11 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - Moved up slightly and increased size significantly to ensure visibility
-    // y = -0.35 (Center-low)
+    // Position: Bottom Center - Moved up significantly as requested
+    // y = -0.15 (Higher up, closer to center)
     // z = 0.5 (Safely in front)
     // renderOrder = 999 (Force top)
-    <mesh position={[0, -0.35, 0.5]} renderOrder={999}>
+    <mesh position={[0, -0.15, 0.5]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
