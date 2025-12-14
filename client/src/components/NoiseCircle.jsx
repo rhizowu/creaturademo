@@ -831,52 +831,53 @@ void main() {
     float globalOpacity = 0.85;
 
     // Right edge DISSOLVE EFFECT (Fine Cracks/High Detail)
-    // User request: "Fine and detailed cracking fade"
+    // User request: "Fine and detailed cracking fade", "Keep barely visible instead of disappearing"
     
     // 1. Multi-layered Erosion Map for high detail
-    // Layer 1: Large chunks (Base structure)
-    float layer1 = voronoi(uv * 8.0);
+    // Layer 1: Base chunks
+    float layer1 = voronoi(uv * 10.0);
     
-    // Layer 2: Medium cracks (Detail)
-    float layer2 = voronoi(uv * 25.0);
+    // Layer 2: Fine cracks (Higher frequency)
+    float layer2 = voronoi(uv * 30.0);
     
-    // Layer 3: Fine grit/sand (Micro detail)
-    float layer3 = snoise(uv * 80.0);
+    // Layer 3: Ultra fine grit (Micro detail)
+    float layer3 = snoise(uv * 100.0);
     
     // Combine layers: 
-    // We want the fine cracks to break up the large chunks
-    // Mix primarily layer 1 and 2, then add a bit of 3
-    float erosionMap = mix(layer1, layer2, 0.6);
-    erosionMap = mix(erosionMap, layer3 * 0.5 + 0.5, 0.2);
+    // Mix to get a varied terrain of cracks
+    float erosionMap = mix(layer1, layer2, 0.5);
+    erosionMap = mix(erosionMap, layer3 * 0.5 + 0.5, 0.3);
     
-    // Add some domain warping for more organic "tearing" look
+    // Add domain warping for organic feel
     float warp = snoise(uv * 4.0);
     erosionMap += warp * 0.1;
     
     // 2. Gradient for the fade (Lifespan)
-    // Sharper transition area to focus the cracking
-    float lifespan = 1.0 - smoothstep(0.1, 0.85, vUv.x);
+    // Fade from left (1.0) to right (0.0)
+    float lifespan = 1.0 - smoothstep(0.1, 0.9, vUv.x);
     
-    // 3. Dissolve Threshold with High Precision Edge
-    // Use a very sharp step for the "paper cut" look
-    float dissolve = step(erosionMap, lifespan);
+    // 3. Visibility Logic
+    // Instead of binary on/off, we define "Intact" vs "Eroded" parts
+    // "Intact": Where noise < lifespan (Standard erosion)
+    // "Eroded": Where noise > lifespan (The part that usually disappears)
     
-    // 4. Edge Highlight (The "Singed" or "Cracked" border)
-    // Create a thin border where the dissolve is about to happen
-    // This adds "seisai" (detail/definition) to the cut
-    float edgeWidth = 0.02;
-    float border = smoothstep(lifespan - edgeWidth, lifespan, erosionMap) * dissolve;
+    float isIntact = step(erosionMap, lifespan);
     
-    // Add the border to the alpha or color? 
-    // Let's keep alpha binary for the clean cut, but maybe we can use border for color?
-    // For now, just apply the dissolve to alpha.
+    // User wants eroded parts to be "barely visible" instead of gone.
+    // Intact parts = 1.0 opacity
+    // Eroded parts = 0.15 opacity (Ghostly remains)
+    float visibility = mix(0.15, 1.0, isIntact);
     
-    float finalAlpha = baseAlpha * globalOpacity * dissolve;
+    // 4. Edge Highlight (Optional: make the crack boundary slightly more distinct)
+    // Where erosionMap is very close to lifespan
+    float edge = 1.0 - smoothstep(0.0, 0.05, abs(erosionMap - lifespan));
+    // Add edge to visibility slightly to pop the cracks
+    visibility += edge * 0.2;
+    
+    float finalAlpha = baseAlpha * globalOpacity * visibility;
 
-    if (finalAlpha < 0.01) discard;
-    
-    // Optional: Add a subtle highlight to the cut edge
-    // finalColor += vec3(0.2) * border; 
+    // Only discard if truly invisible (outside the wave shape itself)
+    if (finalAlpha < 0.001) discard;
     
     gl_FragColor = vec4(finalColor, finalAlpha);
 }
