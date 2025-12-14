@@ -141,17 +141,38 @@ vec3 blendOverlay(vec3 base, vec3 blend) {
 }
 
 void main() {
-    vec4 texColor = texture2D(uTexture, vUv);
+    // Chromatic Aberration
+    // Calculate displacement vector from center
+    vec2 dir = vUv - 0.5;
+    float dist = length(dir);
     
+    // Normalize direction
+    vec2 normDir = (dist > 0.0) ? dir / dist : vec2(0.0);
+    
+    // Strength of aberration
+    float aberrationStrength = 0.02; // Slightly stronger for text
+    
+    // Calculate offsets for Red, Green, Blue channels
+    vec2 redOffset = normDir * dist * aberrationStrength;
+    vec2 blueOffset = -normDir * dist * aberrationStrength;
+    
+    // Sample texture channels with offsets
+    float r = texture2D(uTexture, vUv + redOffset).r;
+    float g = texture2D(uTexture, vUv).g;
+    float b = texture2D(uTexture, vUv + blueOffset).b;
+    float a = texture2D(uTexture, vUv).a;
+    
+    vec3 baseColor = vec3(r, g, b);
+
     // Generate animated noise (Film Grain)
     float noise = snoise(vUv * 800.0 + uTime * 5.0);
     vec3 noiseLayer = vec3(noise * 0.2 + 0.5); // Intensity 0.2, center 0.5
     
     // Apply overlay noise to the text
-    vec3 finalColor = blendOverlay(texColor.rgb, noiseLayer);
+    vec3 finalColor = blendOverlay(baseColor, noiseLayer);
     
     // Use slightly reduced alpha for ink-like effect
-    gl_FragColor = vec4(finalColor, texColor.a * 0.95);
+    gl_FragColor = vec4(finalColor, a * 0.95);
 }
 `;
 
@@ -171,14 +192,15 @@ const TextOverlay = () => {
     }
 
     if (meshRef.current) {
-      // Same jerky movement logic as Donut
-      const stepTime = Math.floor(time * 2) * 0.5; // Updates every 0.5 seconds
-      const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
-      const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
+      // Smooth movement logic (removed stepping)
+      // Slower, smoother floating motion
+      const noiseX = Math.sin(time * 0.5) * 0.02 + Math.sin(time * 0.3 + 2.0) * 0.015;
+      const noiseY = Math.cos(time * 0.4) * 0.02 + Math.cos(time * 0.25 + 1.5) * 0.015;
       
-      // Base position: [-0.2, 0.05, 0.15]
-      meshRef.current.position.x = -0.2 + noiseX;
-      meshRef.current.position.y = 0.05 + noiseY;
+      // Base position: Top-Left
+      // Previous was [-0.2, 0.05], moved further left and up
+      meshRef.current.position.x = -0.3 + noiseX;
+      meshRef.current.position.y = 0.25 + noiseY;
     }
   });
 
@@ -203,7 +225,7 @@ const TextOverlay = () => {
   // relative to the main image which is at [0, -0.25, 0.1] with size [1.092, 1.638]
   // Center of image is 0, -0.25. Top-left relative to that.
   return (
-    <mesh ref={meshRef} position={[-0.2, 0.05, 0.15]}> 
+    <mesh ref={meshRef} position={[-0.3, 0.25, 0.15]}> 
       <planeGeometry args={[0.128, 0.224]} />
       <shaderMaterial
         ref={materialRef}
