@@ -962,11 +962,11 @@ export default function NoiseCircle() {
   const textOverlays = useMemo(() => {
     // 5 distinct zones to ensure no overlap:
     const basePositions = [
-      [-0.3, 0.25, 0.15],   // Top Left (Original)
-      [0.3, 0.15, 0.14],    // Top Right
-      [-0.2, -0.35, 0.16],  // Bottom Left
-      [0.25, -0.25, 0.15],  // Bottom Right
-      [-0.35, -0.05, 0.15]  // Middle Left
+      [-0.02, 0.48, 0.15],  // Top Center (Above Head Space) - Key Requirement
+      [0.35, 0.25, 0.14],   // Top Right
+      [-0.35, 0.2, 0.15],   // Top Left 
+      [0.28, -0.25, 0.15],  // Bottom Right
+      [-0.28, -0.3, 0.15]   // Bottom Left
     ];
     
     // Pick a random index to be fully opaque (1.0)
