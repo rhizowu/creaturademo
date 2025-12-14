@@ -1188,13 +1188,14 @@ const ImageDisplay = () => {
 export default function NoiseCircle() {
   // Generate configuration for 5 random text overlays
   const textOverlays = useMemo(() => {
-    // 5 distinct zones to ensure no overlap (spread out further):
-    // AVOID Top-Right Quadrant (Donut Zone)
+    // 5 distinct zones. User requested restoring Top Right (was "deleted" effectively).
+    // Donut is at (0.61, 0.61) with large hole.
+    // Placing Top Right at (0.35, 0.35) puts it somewhat inside the hole or near inner edge, avoiding the main ring.
     const basePositions = [
-      [-0.25, 0.55, 0.15],  // Top Left (Moved from Center to avoid Donut)
-      [-0.6, 0.0, 0.14],    // Left Center (Replaces Top Right)
-      [-0.55, 0.45, 0.15],  // Top Left Corner
-      [0.35, -0.5, 0.15],   // Bottom Right (Low enough to avoid Donut)
+      [-0.25, 0.55, 0.15],  // Top Left
+      [0.35, 0.35, 0.14],   // Top Right (Restored)
+      [-0.6, 0.0, 0.14],    // Left Center
+      [0.35, -0.5, 0.15],   // Bottom Right
       [-0.45, -0.45, 0.15]  // Bottom Left
     ];
     
