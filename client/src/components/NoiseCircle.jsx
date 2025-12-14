@@ -757,8 +757,8 @@ void main() {
     float kasureNoise = snoise(uv * 150.0); 
     float kasureMod = smoothstep(-0.2, 0.6, kasureNoise);
     
-    // Alpha: Ensure base visibility is high (0.6 minimum) -> Stronger: 0.8 minimum -> Weaker: 0.4
-    float alpha = baseAlpha * (0.4 + 0.3 * kasureMod);
+    // Alpha: Ensure base visibility is high (0.6 minimum) -> Stronger: 0.8 minimum -> Weaker: 0.4 -> Slightly stronger: 0.6
+    float alpha = baseAlpha * (0.6 + 0.3 * kasureMod);
     
     // Check alpha threshold
     if (alpha < 0.01) discard;
@@ -775,11 +775,11 @@ void main() {
     // Add some noise to the alpha to make it look like dry ink/texture
     float textureNoise = snoise(uv * 400.0 + uTime * 2.0);
     // Modulate alpha slightly with noise (0.8 to 1.0 range of original alpha) -> Stronger: 0.9 to 1.1 -> Weaker: 0.7 to 0.9
-    // User requested "reverse" (weaker/thinner)
-    float finalAlpha = alpha * (0.8 + 0.1 * textureNoise);
+    // User requested "reverse" (weaker/thinner), then "transparency lower" (more opaque)
+    float finalAlpha = alpha * (0.85 + 0.15 * textureNoise);
     
-    // Clamp alpha to max 0.7 (never fully opaque, always somewhat transparent)
-    finalAlpha = min(finalAlpha, 0.7);
+    // Clamp alpha to max 0.85 (somewhat opaque, but not fully black)
+    finalAlpha = min(finalAlpha, 0.85);
     
     gl_FragColor = vec4(finalColor, finalAlpha);
 }
