@@ -581,7 +581,9 @@ void main() {
     }
     
     // Blend: solid dark (pure black) in center, rainbow at edges
-    vec3 finalColor = mix(vec3(0.0), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
+    // User requested Donut Color: Black -> #313c4c (RGB: 49, 60, 76)
+    vec3 centerColor = vec3(49.0/255.0, 60.0/255.0, 76.0/255.0); 
+    vec3 finalColor = mix(centerColor, rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
     
     // Apply alpha with Stage 4 adjustment
     float alpha = baseAlpha * alphaMultiplier;
@@ -1213,11 +1215,18 @@ export default function NoiseCircle() {
         opacity = 1.0;
       }
       
+      // Seed generation:
+      // Index 0 (Top Left) and Index 2 (150 degrees, formerly Left Center) were syncing.
+      // Ensure they have vastly different seeds.
+      let seed = Math.random();
+      if (i === 0) seed = 0.123; // Fixed seed for top
+      if (i === 2) seed = 0.987; // Fixed seed for 150 deg (different phase)
+      
       return {
         position: pos,
         scale,
         opacity,
-        seed: Math.random() // For desynchronized animation
+        seed: seed + i * 0.5 // Add index offset to ensure desync even if random matches
       };
     });
   }, []);
