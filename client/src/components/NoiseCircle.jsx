@@ -889,13 +889,13 @@ const ShaderWave = () => {
     // Random wandering animation (Up/Down/Left/Right)
     if (meshRef.current) {
        // Combine multiple sine waves for organic random-looking movement
-       // X axis: Base -0.51 (Moved 20px right from -0.55)
-       // Reduced amplitude significantly (0.03 -> 0.005, 0.015 -> 0.002)
-       const moveX = Math.sin(time * 0.4) * 0.005 + Math.cos(time * 0.9) * 0.002;
+       // X axis: Base -0.51 
+       // Increased amplitude significantly (0.005 -> 0.02, 0.002 -> 0.01)
+       const moveX = Math.sin(time * 0.4) * 0.02 + Math.cos(time * 0.9) * 0.01;
        
        // Y axis: Base 0.0
-       // Reduced amplitude significantly (0.03 -> 0.005, 0.015 -> 0.002)
-       const moveY = Math.cos(time * 0.5) * 0.005 + Math.sin(time * 0.8) * 0.002;
+       // Increased amplitude significantly (0.005 -> 0.02, 0.002 -> 0.01)
+       const moveY = Math.cos(time * 0.5) * 0.02 + Math.sin(time * 0.8) * 0.01;
        
        meshRef.current.position.x = -0.51 + moveX;
        meshRef.current.position.y = 0.0 + moveY;
