@@ -830,53 +830,67 @@ void main() {
     // Overall transparency
     float globalOpacity = 0.85;
 
-    // Right edge DISSOLVE EFFECT (Fine Cracks/High Detail)
-    // User request: "Fine and detailed cracking fade", "Keep barely visible instead of disappearing"
+    // Right edge DISSOLVE EFFECT (Ultra-Fine Natural Gradient)
+    // User request: "More fine and detailed cracking", "Natural transparent gradient", "Fix 60% transparency issue"
     
-    // 1. Multi-layered Erosion Map for high detail
-    // Layer 1: Base chunks
-    float layer1 = voronoi(uv * 10.0);
+    // 1. High-Detail Noise Map (4 Layers for "Seisai" detail)
+    float n1 = voronoi(uv * 10.0);  // Base chunks
+    float n2 = voronoi(uv * 30.0);  // Medium cracks
+    float n3 = snoise(uv * 120.0);  // Fine sand
+    float n4 = snoise(uv * 300.0);  // Micro dust
     
-    // Layer 2: Fine cracks (Higher frequency)
-    float layer2 = voronoi(uv * 30.0);
+    // Mix with domain warping for organic flow
+    vec2 warp = vec2(snoise(uv * 5.0), snoise(uv * 5.0 + 10.0)) * 0.05;
+    vec2 warpedUv = uv + warp;
     
-    // Layer 3: Ultra fine grit (Micro detail)
-    float layer3 = snoise(uv * 100.0);
+    // Re-sample base layers with warp
+    float baseNoise = voronoi(warpedUv * 10.0);
+    float midNoise = voronoi(warpedUv * 35.0);
     
-    // Combine layers: 
-    // Mix to get a varied terrain of cracks
-    float erosionMap = mix(layer1, layer2, 0.5);
-    erosionMap = mix(erosionMap, layer3 * 0.5 + 0.5, 0.3);
+    // Combine: Heavily weighted towards fine details for "Seisai" look
+    // Normalize snoise (-1..1) to 0..1
+    float fineNoise = n3 * 0.5 + 0.5;
+    float microNoise = n4 * 0.5 + 0.5;
     
-    // Add domain warping for organic feel
-    float warp = snoise(uv * 4.0);
-    erosionMap += warp * 0.1;
+    // Composite noise map
+    float erosionMap = baseNoise * 0.3 + midNoise * 0.3 + fineNoise * 0.2 + microNoise * 0.2;
     
-    // 2. Gradient for the fade (Lifespan)
-    // Fade from left (1.0) to right (0.0)
-    float lifespan = 1.0 - smoothstep(0.1, 0.9, vUv.x);
+    // 2. Gradient (Lifespan)
+    // User noted "right 60% is transparent". 
+    // Shift the fade start much further right to keep more solid wave.
+    // Start fading at 40% (0.4), end at 95% (0.95)
+    float fadeStart = 0.4;
+    float fadeEnd = 0.95;
+    
+    // Progress 0.0 (Left/Solid) -> 1.0 (Right/Invisible)
+    float progress = smoothstep(fadeStart, fadeEnd, vUv.x);
     
     // 3. Visibility Logic
-    // Instead of binary on/off, we define "Intact" vs "Eroded" parts
-    // "Intact": Where noise < lifespan (Standard erosion)
-    // "Eroded": Where noise > lifespan (The part that usually disappears)
+    // We want a "Natural transparent gradient".
+    // Instead of harsh binary step, use smoothstep for softer edges on cracks
+    // As progress increases, the threshold rises, eating away more noise.
     
-    float isIntact = step(erosionMap, lifespan);
+    float threshold = progress;
+    // Softness of the crack edges
+    float crackSoftness = 0.05; 
     
-    // User wants eroded parts to be "barely visible" instead of gone.
-    // Intact parts = 1.0 opacity
-    // Eroded parts = 0.15 opacity (Ghostly remains)
-    float visibility = mix(0.15, 1.0, isIntact);
+    // Determine visibility: 1.0 if noise > threshold, 0.0 if noise < threshold
+    float intactAmount = smoothstep(threshold, threshold + crackSoftness, erosionMap);
     
-    // 4. Edge Highlight (Optional: make the crack boundary slightly more distinct)
-    // Where erosionMap is very close to lifespan
-    float edge = 1.0 - smoothstep(0.0, 0.05, abs(erosionMap - lifespan));
-    // Add edge to visibility slightly to pop the cracks
-    visibility += edge * 0.2;
+    // 4. Alpha Blending
+    // "Eroded" parts (intactAmount = 0) should be barely visible but fading.
+    // "Intact" parts (intactAmount = 1) are full opacity.
     
+    // Faint ghost opacity for eroded parts, fading to 0 at the very end
+    float ghostOpacity = 0.1 * (1.0 - progress); 
+    
+    // Combine: Intact parts get 1.0, Eroded parts get ghostOpacity
+    float visibility = mix(ghostOpacity, 1.0, intactAmount);
+    
+    // Apply Global Opacity
     float finalAlpha = baseAlpha * globalOpacity * visibility;
 
-    // Only discard if truly invisible (outside the wave shape itself)
+    // Discard only if completely invisible
     if (finalAlpha < 0.001) discard;
     
     gl_FragColor = vec4(finalColor, finalAlpha);
