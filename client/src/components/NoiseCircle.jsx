@@ -1,6 +1,6 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Vector2, TextureLoader, MultiplyBlending } from 'three';
+import { Vector2, TextureLoader } from 'three';
 
 // --- Background Noise Shader (Unchanged) ---
 const bgFragmentShader = `
@@ -779,26 +779,21 @@ void main() {
     // Check alpha threshold
     if (alpha < 0.01) discard;
 
-    // For Multiply Blending:
-    // We want white (1.0) to be transparent (no effect on multiply)
-    // We want black (0.0) to be opaque (full darken)
-    // So we invert the alpha to get the grayscale value
-    // High alpha (opaque star) -> Low color (Black)
-    // Low alpha (transparent) -> High color (White)
-    vec3 multiplyColor = vec3(1.0 - alpha);
+    // "Integrate with background" (Ink-like)
+    // We use Normal Blending (Standard Transparency) with Pure Black color.
+    // Result = SrcAlpha * Black + (1-SrcAlpha) * Background
+    //        = 0 + (1-SrcAlpha) * Background
+    //        = Background * (1-Alpha)
+    // This creates a perfect Multiply effect for black ink without needing special blend modes.
     
-    // Add noise/texture to the ink itself
-    // If we want grain in the ink, we lighten the black parts (add to multiplyColor)
-    float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
+    vec3 finalColor = vec3(0.0); // Pure Black
     
-    // Add grain to the ink (making it less dense/black in spots)
-    multiplyColor += vec3(filmGrain * 0.2);
+    // Add some noise to the alpha to make it look like dry ink/texture
+    float textureNoise = snoise(uv * 400.0 + uTime * 2.0);
+    // Modulate alpha slightly with noise (0.8 to 1.0 range of original alpha)
+    float finalAlpha = alpha * (0.85 + 0.15 * textureNoise);
     
-    // Clamp to valid range
-    multiplyColor = clamp(multiplyColor, 0.0, 1.0);
-    
-    // Output with alpha 1.0 because Multiply blending uses RGB values
-    gl_FragColor = vec4(multiplyColor, 1.0);
+    gl_FragColor = vec4(finalColor, finalAlpha);
 }
 `;
 
@@ -816,8 +811,7 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - Moved to -0.23 as requested
-    // y = -0.23
+    // Position: Bottom Center - y=-0.23
     // z = 0.6
     <mesh position={[0, -0.23, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
@@ -829,7 +823,6 @@ const ShaderStar = () => {
         uniforms={uniforms}
         transparent={true}
         depthWrite={false}
-        blending={MultiplyBlending}
       />
     </mesh>
   );
