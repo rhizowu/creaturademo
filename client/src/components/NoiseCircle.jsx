@@ -100,6 +100,13 @@ uniform sampler2D uTexture;
 varying vec2 vUv;
 
 void main() {
+    // Circular mask - cut off square edges
+    vec2 uv_centered = vUv * 2.0 - 1.0;
+    float dist = length(uv_centered);
+    if (dist > 1.0) {
+        discard;
+    }
+    
     // Sample texture with alpha channel preserved
     vec4 texColor = texture2D(uTexture, vUv);
     // Only render where texture is not transparent
