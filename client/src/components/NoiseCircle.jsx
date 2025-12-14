@@ -747,29 +747,30 @@ vec3 hsv2rgb(vec3 c) {
 }
 
 void main() {
-    vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
+    // UV coordinates: -1 to 1
+    // We want horizontal waves (y = sin(x))
+    vec2 uv = vUv * 2.0 - 1.0; 
     
-    // Wave parameters
-    // Zener card waves: 3 HORIZONTAL wavy lines
-    // y = A * sin(x * freq)
+    // Wave parameters (Matched to Zener card wave.png)
+    // Thicker, lower frequency, horizontal waves
     
-    float amplitude = 0.05;
-    float frequency = 8.0;
-    float thickness = 0.035; // Matches donut thickness roughly
-    float lineSpacing = 0.15;
+    float amplitude = 0.15;  // Larger amplitude for visible wave
+    float frequency = 3.5;   // Lower frequency (fewer cycles)
+    float thickness = 0.08;  // Much thicker lines
+    float lineSpacing = 0.35; // Wider spacing between lines
     
     // Define 3 lines
-    // Line 1: y = -spacing
+    // Line 1 (Bottom): y = -spacing
     float d1 = abs(uv.y - (-lineSpacing) - amplitude * sin(uv.x * frequency)) - thickness;
-    // Line 2: y = 0
+    // Line 2 (Middle): y = 0
     float d2 = abs(uv.y - amplitude * sin(uv.x * frequency)) - thickness;
-    // Line 3: y = +spacing
+    // Line 3 (Top): y = +spacing
     float d3 = abs(uv.y - (lineSpacing) - amplitude * sin(uv.x * frequency)) - thickness;
     
     // Union of 3 lines (min distance)
     float sdf = min(d1, min(d2, d3));
     
-    float softness = 0.08;
+    float softness = 0.05; // Sharper edges
     
     // Create smooth edge
     float baseAlpha = 1.0 - smoothstep(0.0, softness, sdf);
@@ -821,11 +822,10 @@ const ShaderWave = () => {
   });
 
   // Position: 180 degrees left of circle (x negative)
-  // Circle radius is approx 0.45 in world space (image is ~1.0 wide, scaled down)
-  // Let's place it at x = -0.65 to be "left and partially cut off"
+  // Adjusted size to be more square-like to match the wave aspect ratio
   return (
-    <mesh ref={meshRef} position={[-0.65, 0, 0.05]} rotation={[0, 0, 0]}>
-      <planeGeometry args={[0.6, 1.2]} />
+    <mesh ref={meshRef} position={[-0.7, 0, 0.05]} rotation={[0, 0, 0]}>
+      <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={waveVertexShader}
