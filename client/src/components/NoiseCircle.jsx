@@ -781,10 +781,11 @@ const ShaderStar = () => {
 
   return (
     // Position: Bottom Center
-    // y = -0.65 to be at the bottom edge of the 512px circle (approx)
-    // z = 0.3 to be in front of everything (NoiseBackground is 0.2, Waves are 0.05, Text is 0.15)
-    <mesh position={[0, -0.65, 0.3]}>
-      <planeGeometry args={[0.5, 0.5]} />
+    // y = -0.5 (Higher up to be visible)
+    // z = 1.0 (Very close to camera)
+    // renderOrder = 200 (Ensure it renders on top of ImageDisplay and NoiseBackground)
+    <mesh position={[0, -0.5, 1.0]} renderOrder={200}>
+      <planeGeometry args={[0.4, 0.4]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={starVertexShader}
