@@ -79,8 +79,10 @@ varying vec2 vUv;
 
 void main() {
   vUv = uv;
-  // Apply offset to position the donut at top-right
-  gl_Position = vec4(position.xy + uOffset, 0.0, 1.0);
+  // Apply offset in local space, then transform to clip space using standard matrices
+  vec3 pos = position;
+  pos.xy += uOffset;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
 }
 `;
 
@@ -260,6 +262,10 @@ void main() {
     // Apply alpha with Stage 4 adjustment
     float alpha = baseAlpha * alphaMultiplier;
     
+    if (alpha < 0.01) {
+        discard;
+    }
+    
     // ===== FILM GRAIN / NOISE EFFECT =====
     // Add noisy texture ONLY at intersection points where donut meets circle
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
@@ -361,6 +367,7 @@ const ShaderDonut = () => {
         fragmentShader={donutFragmentShader}
         uniforms={uniforms}
         transparent={true}
+        depthWrite={false}
       />
     </mesh>
   );
