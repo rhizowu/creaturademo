@@ -53,12 +53,10 @@ void main() {
         interaction
     );
     
-    // Render only the grain particles with transparency, not the full background
-    float grainIntensity = abs(grain) * uGrainStrength;
-    vec3 color = vec3(1.0);
-    float alpha = grainIntensity * 0.6;
+    vec3 color = vec3(0.98);
+    color -= vec3(grain * uGrainStrength);
 
-    gl_FragColor = vec4(color, alpha);
+    gl_FragColor = vec4(color, 1.0);
 }
 `;
 
@@ -296,7 +294,7 @@ const NoiseBackground = () => {
   });
 
   return (
-    <mesh position={[0, 0, 0.2]} renderOrder={1000}>
+    <mesh position={[0, 0, 0.2]} renderOrder={100}>
       <planeGeometry args={[2, 2]} />
       <shaderMaterial
         ref={materialRef}
@@ -304,6 +302,7 @@ const NoiseBackground = () => {
         fragmentShader={bgFragmentShader}
         uniforms={uniforms}
         depthTest={false}
+        transparent={true}
       />
     </mesh>
   );
