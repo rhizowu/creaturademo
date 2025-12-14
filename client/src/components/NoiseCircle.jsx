@@ -79,10 +79,8 @@ varying vec2 vUv;
 
 void main() {
   vUv = uv;
-  // Apply offset in local space, then transform to clip space using standard matrices
-  vec3 pos = position;
-  pos.xy += uOffset;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+  // Apply offset to position the donut at top-right
+  gl_Position = vec4(position.xy + uOffset, 0.0, 1.0);
 }
 `;
 
