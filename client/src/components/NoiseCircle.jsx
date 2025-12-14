@@ -165,21 +165,21 @@ void main() {
     
     vec3 baseColor = vec3(r, g, b);
 
-    // Generate animated noise (Film Grain) - Increased intensity for "Noisy" look
-    float noise = snoise(vUv * 500.0 + uTime * 10.0);
-    vec3 noiseLayer = vec3(noise * 0.4 + 0.5); // Intensity 0.2 -> 0.4
+    // Generate animated noise (Film Grain) - Even stronger intensity (User requested "further strong noise")
+    float noise = snoise(vUv * 800.0 + uTime * 20.0); // Higher freq, faster
+    vec3 noiseLayer = vec3(noise * 0.7 + 0.5); // Intensity increased (0.4 -> 0.7)
     
     // Apply overlay noise to the text
     vec3 finalColor = blendOverlay(baseColor, noiseLayer);
     
     // Apply noise to alpha for "kasure" (scratched) effect
     // Use high freq noise for texture
-    float alphaNoise = snoise(vUv * 300.0 + vec2(0.0, uTime * 2.0));
-    float alphaMod = smoothstep(-0.5, 0.8, alphaNoise); 
+    float alphaNoise = snoise(vUv * 500.0 + vec2(0.0, uTime * 5.0));
+    float alphaMod = smoothstep(-0.2, 0.7, alphaNoise); 
     
     // Combine texture alpha, opacity prop, and noise modulation
-    // Base alpha * opacity * (noise modulation)
-    float finalAlpha = a * uOpacity * (0.7 + 0.3 * alphaMod);
+    // Made erosion stronger (0.7 min -> 0.4 min) to look more "damaged/noisy"
+    float finalAlpha = a * uOpacity * (0.4 + 0.6 * alphaMod);
     
     gl_FragColor = vec4(finalColor, finalAlpha);
 }
