@@ -96,6 +96,7 @@ void main() {
 const textFragmentShader = `
 uniform sampler2D uTexture;
 uniform float uTime;
+uniform float uOpacity;
 
 varying vec2 vUv;
 
@@ -171,18 +172,26 @@ void main() {
     // Apply overlay noise to the text
     vec3 finalColor = blendOverlay(baseColor, noiseLayer);
     
-    // Use slightly reduced alpha for ink-like effect
-    gl_FragColor = vec4(finalColor, a * 0.95);
+    // Use slightly reduced alpha for ink-like effect, multiplied by uOpacity
+    gl_FragColor = vec4(finalColor, a * 0.95 * uOpacity);
 }
 `;
 
-const TextOverlay = () => {
+const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0 }) => {
   const materialRef = useRef(null);
   const meshRef = useRef(null);
   const uniformsRef = useRef({
     uTexture: { value: null },
-    uTime: { value: 0 }
+    uTime: { value: 0 },
+    uOpacity: { value: opacity }
   });
+
+  // Update uniform when opacity prop changes
+  useEffect(() => {
+    if (materialRef.current) {
+        materialRef.current.uniforms.uOpacity.value = opacity;
+    }
+  }, [opacity]);
 
   useFrame((state) => {
     const time = state.clock.getElapsedTime();
@@ -193,16 +202,17 @@ const TextOverlay = () => {
 
     if (meshRef.current) {
       // "A little bit kakukaku" - quantized time
-      // Updates roughly 8 times per second for a stop-motion feel
-      const stepTime = Math.floor(time * 8.0) / 8.0; 
+      // Add seed to time offset so they don't move in perfect sync
+      const timeOffset = seed * 10.0;
+      const stepTime = Math.floor((time + timeOffset) * 8.0) / 8.0; 
       
       const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
       const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
       
-      // Base position: Top-Left
-      // Previous was [-0.2, 0.05], moved further left and up
-      meshRef.current.position.x = -0.3 + noiseX;
-      meshRef.current.position.y = 0.25 + noiseY;
+      // Use passed position prop
+      meshRef.current.position.x = position[0] + noiseX;
+      meshRef.current.position.y = position[1] + noiseY;
+      meshRef.current.position.z = position[2];
     }
   });
 
@@ -223,12 +233,12 @@ const TextOverlay = () => {
     );
   }, []);
 
-  // Position manually adjusted to match previous "left cheek" position
-  // relative to the main image which is at [0, -0.25, 0.1] with size [1.092, 1.638]
-  // Center of image is 0, -0.25. Top-left relative to that.
+  const baseWidth = 0.128;
+  const baseHeight = 0.224;
+
   return (
-    <mesh ref={meshRef} position={[-0.3, 0.25, 0.15]}> 
-      <planeGeometry args={[0.128, 0.224]} />
+    <mesh ref={meshRef} position={position}> 
+      <planeGeometry args={[baseWidth * scale, baseHeight * scale]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={textVertexShader}
@@ -701,11 +711,46 @@ const ImageDisplay = () => {
 };
 
 export default function NoiseCircle() {
+  // Generate configuration for 3 random text overlays
+  const textOverlays = useMemo(() => {
+    // 3 distinct zones to ensure no overlap:
+    // 1. Top Left (Original area)
+    // 2. Top Right
+    // 3. Bottom Left
+    const basePositions = [
+      [-0.3, 0.25, 0.15],
+      [0.3, 0.15, 0.14],
+      [-0.2, -0.35, 0.16]
+    ];
+    
+    return basePositions.map((pos, i) => {
+      // Random scale +/- 30% (0.7 to 1.3)
+      const scale = 0.7 + Math.random() * 0.6;
+      // Random opacity 0.3 to 1.0
+      const opacity = 0.3 + Math.random() * 0.7;
+      
+      return {
+        position: pos,
+        scale,
+        opacity,
+        seed: Math.random() // For desynchronized animation
+      };
+    });
+  }, []);
+
   return (
     <div className="w-full h-full rounded-full overflow-hidden relative">
       <Canvas camera={{ position: [0, 0, 1] }}>
         <ImageDisplay />
-        <TextOverlay />
+        {textOverlays.map((config, index) => (
+          <TextOverlay 
+            key={index}
+            position={config.position}
+            scale={config.scale}
+            opacity={config.opacity}
+            seed={config.seed}
+          />
+        ))}
         <ShaderDonut />
         <NoiseBackground />
       </Canvas>
