@@ -733,8 +733,8 @@ void main() {
     float distToLine = sdPentagram(uv, radius); 
     
     // Thickness: User requested 1/10th of previous size (0.04 -> 0.004)
-    // Now user requested thicker: "Make the line thicker"
-    float thickness = 0.012 + shapeNoise * 0.001; // Increased from 0.004 to 0.012 
+    // Then thicker (0.012). Now "a bit thinner".
+    float thickness = 0.008 + shapeNoise * 0.001; // Reduced from 0.012 to 0.008 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
     // distance is always positive, so we just check if it's less than thickness
@@ -795,11 +795,11 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - Moved up significantly as requested
-    // y = -0.22 (Moved down slightly from -0.15)
+    // Position: Bottom Center - Moved down to be slightly cut off
+    // y = -0.38 (Moved down from -0.22)
     // z = 0.5 (Safely in front)
     // renderOrder = 999 (Force top)
-    <mesh position={[0, -0.22, 0.5]} renderOrder={999}>
+    <mesh position={[0, -0.38, 0.5]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
