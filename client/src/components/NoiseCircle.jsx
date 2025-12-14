@@ -732,17 +732,16 @@ void main() {
     // No rotation needed as calculation starts from PI/2 (Top)
     float distToLine = sdPentagram(uv, radius); 
     
-    // Thickness: User requested 1/10th of previous size (0.04 -> 0.004)
-    // Then thicker (0.012). Then thinner (0.008).
-    float thickness = 0.008 + shapeNoise * 0.001; 
+    // Thickness: Slightly increased to maintain visibility with blur
+    float thickness = 0.01 + shapeNoise * 0.001; 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
     // distance is always positive, so we just check if it's less than thickness
     float starDist = distToLine - thickness;
     
     // User requested "Blur" or "Noisy Fade (Kasure)"
-    // Increased softness for blur effect (0.002 -> 0.03)
-    float softness = 0.03; 
+    // Reduced softness slightly to ensure it doesn't disappear (0.03 -> 0.015)
+    float softness = 0.015; 
     
     // Create smooth edge (Blur)
     float baseAlpha = 1.0 - smoothstep(0.0, softness, starDist);
@@ -750,11 +749,14 @@ void main() {
     // Noisy Fade / Kasure effect (Chalky texture)
     // Use high frequency noise to create random gaps/fading
     float kasureNoise = snoise(uv * 200.0 + vec2(uTime * 0.0)); // Static-ish grain
+    
     // Modulate alpha: maintain base visibility but erode with noise
+    // Made the erosion less aggressive (0.5 + 0.5 -> 0.7 + 0.3)
     float kasureMod = smoothstep(-0.4, 0.5, kasureNoise);
     
     // Apply kasure to alpha (mix of blur and grainy texture)
-    float alpha = baseAlpha * (0.5 + 0.5 * kasureMod);
+    // Ensure minimum visibility of 0.3 even in gaps
+    float alpha = baseAlpha * (0.3 + 0.7 * kasureMod);
     
     // Edge distance for rainbow (using the distance field directly)
     // We want the rainbow to be on the line itself
