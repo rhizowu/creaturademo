@@ -820,11 +820,12 @@ const ShaderWave = () => {
     }
   });
 
-  // Position: 180 degrees left of circle (x negative)
-  // Circle radius is approx 0.45 in world space (image is ~1.0 wide, scaled down)
-  // Let's place it at x = -0.65 to be "left and partially cut off"
+  // Position: Rotated 180 degrees to the right (x positive)
+  // Circle radius is approx 0.45 in world space
+  // Place at x = 0.65 to be "right and partially cut off"
+  // Also apply rotation to match the "rotated" request literally
   return (
-    <mesh ref={meshRef} position={[-0.65, 0, 0.05]} rotation={[0, 0, 0]}>
+    <mesh ref={meshRef} position={[0.65, 0, 0.05]} rotation={[0, 0, Math.PI]}>
       <planeGeometry args={[0.6, 1.2]} />
       <shaderMaterial
         ref={materialRef}
