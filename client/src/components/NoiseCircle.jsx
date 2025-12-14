@@ -775,30 +775,22 @@ void main() {
     
     // Wave parameters
     float amplitude = 0.15;
-    float frequency = 2.5;   // Frequency for the zigzag (number of peaks)
+    float frequency = 1.8;   // Lower frequency for wider/flatter mountains (User request: "Widen angle")
     float thickness = 0.08;
     float lineSpacing = 0.3;
     
     // ZIGZAG FUNCTION (Triangle Wave)
-    // sin(x) -> smooth wave
-    // abs(fract(x) - 0.5) * 4.0 - 1.0 -> triangle wave (-1 to 1)
     float zigzag = (abs(fract(uv.x * frequency) - 0.5) * 4.0 - 1.0);
     
-    // Apply smoothing to the sharp tips if desired, but user asked for "sharp/zigzag"
-    // So we use the raw triangle wave
-    
     // Define 3 lines
-    // Line 1 (Bottom): y = -spacing
     float d1 = abs(uv.y - (-lineSpacing) - amplitude * zigzag) - thickness;
-    // Line 2 (Middle): y = 0
     float d2 = abs(uv.y - amplitude * zigzag) - thickness;
-    // Line 3 (Top): y = +spacing
     float d3 = abs(uv.y - (lineSpacing) - amplitude * zigzag) - thickness;
     
     // Union of 3 lines (min distance)
     float sdf = min(d1, min(d2, d3));
     
-    float softness = 0.02; // Sharper edges for zigzag look
+    float softness = 0.02;
     
     // Create smooth edge
     float baseAlpha = 1.0 - smoothstep(0.0, softness, sdf);
@@ -806,7 +798,7 @@ void main() {
     // Edge distance for rainbow
     float edgeDistance = smoothstep(-softness, softness, sdf);
     
-    // Hue shift based on X position + edge distance
+    // Hue shift
     float hueShift = (uv.x * 0.5 + 0.5) + edgeDistance * 0.3;
     
     // Add noise for texture
@@ -830,28 +822,25 @@ void main() {
     // Overall transparency
     float globalOpacity = 0.85;
 
-    // Right edge partial fade with CRACKED EFFECT
-    // Use Voronoi noise to create a cracked/cellular pattern mask
-    float cracks = voronoi(uv * 10.0 + vec2(12.34)); // Scale 10 for cell size
+    // Right edge CRACKED/CRUMBLING fade
+    // User request: "Cracks in transparent part", "Not white balls"
     
-    // Invert voronoi to get the "cell borders" or "cells"
-    // voronoi returns distance to center (0 at center, 1 at edge)
-    // We want cracks to be transparent or visible?
-    // "Transparent parts look cracked" -> The alpha mask should have a cracked pattern
+    // Use Voronoi to create "chunks" or "cells"
+    float cells = voronoi(uv * 6.0); // Scale down for larger chunks
     
-    // Mix the smooth fade with the crack pattern
-    // Smooth fade: 1.0 -> 0.0 from left to right
-    float smoothFade = 1.0 - smoothstep(0.4, 1.2, vUv.x);
+    // Create a dissolve mask
+    // We want to fade from Left (1.0) to Right (0.0)
+    // But we modify the threshold with the cell pattern to make it break apart
     
-    // Apply crack pattern to the fade
-    // High contrast cracks
-    float crackPattern = smoothstep(0.2, 0.8, cracks); 
+    // Gradient from left to right (starts fading at 40%, fully gone by 100%)
+    float gradient = smoothstep(1.0, 0.3, vUv.x); 
     
-    // Combine: The fade is modulated by the cracks
-    // As it fades out, it breaks into cracks first
-    float rightFade = smoothFade * (0.5 + 0.5 * crackPattern);
+    // Apply the cell pattern to "eat away" at the gradient
+    // As gradient decreases, we need higher cell value to survive
+    // This creates a "crumbling" edge
+    float crumble = smoothstep(0.4, 0.6, gradient + (cells * 0.5));
     
-    float finalAlpha = baseAlpha * globalOpacity * rightFade;
+    float finalAlpha = baseAlpha * globalOpacity * crumble;
 
     if (finalAlpha < 0.01) discard;
     
@@ -877,8 +866,8 @@ const ShaderWave = () => {
   // Moved slightly right (-0.55 instead of -0.7) to show more of the wave shape
   return (
     <mesh ref={meshRef} position={[-0.55, 0, 0.05]} rotation={[0, 0, 0]}>
-      {/* Reduced size by 40% (1.0 -> 0.6) */}
-      <planeGeometry args={[0.6, 0.6]} />
+      {/* Increased size by 20% (0.6 -> 0.72) */}
+      <planeGeometry args={[0.72, 0.72]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={waveVertexShader}
