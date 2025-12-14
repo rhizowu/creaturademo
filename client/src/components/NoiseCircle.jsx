@@ -100,10 +100,9 @@ uniform sampler2D uTexture;
 varying vec2 vUv;
 
 void main() {
-    // Circular mask - cut off square edges
-    vec2 uv_centered = vUv * 2.0 - 1.0;
-    float dist = length(uv_centered);
-    if (dist > 1.0) {
+    // Circular clip mask to match circle boundary
+    vec2 centered = vUv * 2.0 - 1.0;
+    if (length(centered) > 1.0) {
         discard;
     }
     
