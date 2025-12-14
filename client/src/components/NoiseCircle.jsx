@@ -363,7 +363,12 @@ void main() {
     
     // Strength of aberration - increases with distance from center
     // This matches standard lens distortion chromatic aberration
-    float aberrationStrength = 0.015; 
+    // Animate the strength with a slow breathing wave + occasional glitch
+    float breath = sin(uTime * 1.5) * 0.5 + 0.5; // 0.0 to 1.0 slow wave
+    float glitch = smoothstep(0.98, 1.0, sin(uTime * 10.0 + sin(uTime * 20.0))); // Occasional spike
+    
+    // Base strength 0.015, varying slightly with breath, spiking with glitch
+    float aberrationStrength = 0.015 + (breath * 0.005) + (glitch * 0.03); 
     
     // Calculate offsets for Red, Green, Blue channels
     // Red shifts outward, Blue shifts inward (or vice versa)
