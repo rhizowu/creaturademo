@@ -711,23 +711,31 @@ const ImageDisplay = () => {
 };
 
 export default function NoiseCircle() {
-  // Generate configuration for 3 random text overlays
+  // Generate configuration for 5 random text overlays
   const textOverlays = useMemo(() => {
-    // 3 distinct zones to ensure no overlap:
-    // 1. Top Left (Original area)
-    // 2. Top Right
-    // 3. Bottom Left
+    // 5 distinct zones to ensure no overlap:
     const basePositions = [
-      [-0.3, 0.25, 0.15],
-      [0.3, 0.15, 0.14],
-      [-0.2, -0.35, 0.16]
+      [-0.3, 0.25, 0.15],   // Top Left (Original)
+      [0.3, 0.15, 0.14],    // Top Right
+      [-0.2, -0.35, 0.16],  // Bottom Left
+      [0.25, -0.25, 0.15],  // Bottom Right
+      [-0.35, -0.05, 0.15]  // Middle Left
     ];
     
+    // Pick a random index to be fully opaque (1.0)
+    const fullOpacityIndex = Math.floor(Math.random() * basePositions.length);
+
     return basePositions.map((pos, i) => {
       // Random scale +/- 30% (0.7 to 1.3)
       const scale = 0.7 + Math.random() * 0.6;
-      // Random opacity 0.3 to 1.0
-      const opacity = 0.3 + Math.random() * 0.7;
+      
+      // Random opacity 0.7 to 1.0
+      let opacity = 0.7 + Math.random() * 0.3;
+      
+      // Ensure one is exactly 1.0
+      if (i === fullOpacityIndex) {
+        opacity = 1.0;
+      }
       
       return {
         position: pos,
