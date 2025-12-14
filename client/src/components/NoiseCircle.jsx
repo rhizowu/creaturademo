@@ -190,7 +190,7 @@ const TextOverlay = () => {
   // Center of image is 0, -0.25. Top-left relative to that.
   return (
     <mesh position={[-0.2, 0.05, 0.15]}> 
-      <planeGeometry args={[0.2, 0.35]} />
+      <planeGeometry args={[0.16, 0.28]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={textVertexShader}
@@ -648,7 +648,7 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    <mesh position={[0, -0.25, 0.1]}>
+    <mesh position={[-0.05, -0.25, 0.1]}>
       <planeGeometry args={[1.092, 1.638]} />
       <shaderMaterial
         ref={materialRef}
