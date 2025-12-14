@@ -84,6 +84,125 @@ void main() {
 }
 `;
 
+// --- Text Overlay Shader (New) ---
+const textVertexShader = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+}
+`;
+
+const textFragmentShader = `
+uniform sampler2D uTexture;
+uniform float uTime;
+
+varying vec2 vUv;
+
+// Simple Noise function (reused)
+vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+float snoise(vec2 v){
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+           -0.577350269189626, 0.024390243902439);
+  vec2 i  = floor(v + dot(v, C.yy) );
+  vec2 x0 = v -   i + dot(i, C.xx);
+  vec2 i1;
+  i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = mod(i, 289.0);
+  vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
+  + i.x + vec3(0.0, i1.x, 1.0 ));
+  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+  m = m*m ;
+  m = m*m ;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 ox = floor(x + 0.5);
+  vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+  vec3 g;
+  g.x  = a0.x  * x0.x  + h.x  * x0.y;
+  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+  return 130.0 * dot(m, g);
+}
+
+// Overlay Blend Mode Function
+float blendOverlay(float base, float blend) {
+    return base < 0.5 ? (2.0 * base * blend) : (1.0 - 2.0 * (1.0 - base) * (1.0 - blend));
+}
+
+vec3 blendOverlay(vec3 base, vec3 blend) {
+    return vec3(
+        blendOverlay(base.r, blend.r),
+        blendOverlay(base.g, blend.g),
+        blendOverlay(base.b, blend.b)
+    );
+}
+
+void main() {
+    vec4 texColor = texture2D(uTexture, vUv);
+    
+    // Generate animated noise (Film Grain)
+    float noise = snoise(vUv * 800.0 + uTime * 5.0);
+    vec3 noiseLayer = vec3(noise * 0.2 + 0.5); // Intensity 0.2, center 0.5
+    
+    // Apply overlay noise to the text
+    vec3 finalColor = blendOverlay(texColor.rgb, noiseLayer);
+    
+    // Use slightly reduced alpha for ink-like effect
+    gl_FragColor = vec4(finalColor, texColor.a * 0.95);
+}
+`;
+
+const TextOverlay = () => {
+  const materialRef = useRef(null);
+  const uniformsRef = useRef({
+    uTexture: { value: null },
+    uTime: { value: 0 }
+  });
+
+  useFrame((state) => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
+    }
+  });
+
+  useEffect(() => {
+    const loader = new TextureLoader();
+    loader.load(
+      '/teki_1765704087024.png',
+      (texture) => {
+        if (uniformsRef.current) {
+          uniformsRef.current.uTexture.value = texture;
+          if (materialRef.current && materialRef.current.uniforms) {
+            materialRef.current.uniforms.uTexture.value = texture;
+          }
+        }
+      },
+      undefined,
+      (error) => console.error('Failed to load text texture:', error)
+    );
+  }, []);
+
+  // Position manually adjusted to match previous "left cheek" position
+  // relative to the main image which is at [0, -0.25, 0.1] with size [1.092, 1.638]
+  // Center of image is 0, -0.25. Top-left relative to that.
+  return (
+    <mesh position={[-0.2, 0.05, 0.15]}> 
+      <planeGeometry args={[0.2, 0.35]} />
+      <shaderMaterial
+        ref={materialRef}
+        vertexShader={textVertexShader}
+        fragmentShader={textFragmentShader}
+        uniforms={uniformsRef.current}
+        transparent={true}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+};
+
 // --- Image Display Shader ---
 const imageVertexShader = `
 varying vec2 vUv;
@@ -99,7 +218,6 @@ void main() {
 
 const imageFragmentShader = `
 uniform sampler2D uTexture;
-uniform sampler2D uTexture2;
 uniform float uTime;
 
 varying vec2 vUv;
@@ -213,33 +331,6 @@ void main() {
     
     vec3 baseColor = vec3(r, g, b);
 
-    // --- SECOND TEXTURE BLENDING (Text Overlay) ---
-    // Position: Left side of the face (Viewer's left)
-    // Adjust scale and offset to position it correctly
-    vec2 tex2Center = vec2(0.32, 0.65); // Approx left cheek position
-    vec2 tex2Scale = vec2(0.15, 0.15);   // Scale of the text
-    
-    // Calculate UV for the second texture
-    // (vUv - center) / scale + 0.5
-    vec2 uv2 = (vUv - tex2Center) / tex2Scale + 0.5;
-    
-    // Check if within bounds of the second texture
-    if (uv2.x >= 0.0 && uv2.x <= 1.0 && uv2.y >= 0.0 && uv2.y <= 1.0) {
-        vec4 tex2Color = texture2D(uTexture2, uv2);
-        
-        // Blend Mode: Multiply-like mix (Ink effect)
-        // Assume text is black/dark on transparent background
-        // tex2Color.a controls the opacity of the text
-        // Mix baseColor towards tex2Color.rgb based on alpha
-        
-        // Use a slightly reduced alpha to make it look blended into skin (tattoo-like)
-        float blendAlpha = tex2Color.a * 0.85; 
-        
-        // Multiply blending for better integration with skin tone
-        vec3 blendedColor = baseColor * tex2Color.rgb;
-        baseColor = mix(baseColor, blendedColor, blendAlpha);
-    }
-    
     // Generate animated noise (Film Grain)
     float noise = snoise(vUv * 800.0 + uTime * 5.0);
     // Map noise from -1..1 to 0..1 range
@@ -528,7 +619,6 @@ const ImageDisplay = () => {
   const materialRef = useRef(null);
   const uniformsRef = useRef({
     uTexture: { value: null },
-    uTexture2: { value: null },
     uCircleRadius: { value: 0.45 },
     uTime: { value: 0 }
   });
@@ -555,21 +645,6 @@ const ImageDisplay = () => {
       undefined,
       (error) => console.error('Failed to load main texture:', error)
     );
-    
-    // Load second image (text overlay)
-    loader.load(
-      '/teki_1765704087024.png',
-      (texture) => {
-        if (uniformsRef.current) {
-          uniformsRef.current.uTexture2.value = texture;
-          if (materialRef.current && materialRef.current.uniforms) {
-            materialRef.current.uniforms.uTexture2.value = texture;
-          }
-        }
-      },
-      undefined,
-      (error) => console.error('Failed to load overlay texture:', error)
-    );
   }, []);
 
   return (
@@ -592,6 +667,7 @@ export default function NoiseCircle() {
     <div className="w-full h-full rounded-full overflow-hidden relative">
       <Canvas camera={{ position: [0, 0, 1] }}>
         <ImageDisplay />
+        <TextOverlay />
         <ShaderDonut />
         <NoiseBackground />
       </Canvas>
