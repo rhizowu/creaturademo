@@ -870,8 +870,22 @@ const ShaderWave = () => {
   }), []);
 
   useFrame((state) => {
+    const time = state.clock.getElapsedTime();
     if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
+      materialRef.current.uniforms.uTime.value = time;
+    }
+    
+    // Random wandering animation (Up/Down/Left/Right)
+    if (meshRef.current) {
+       // Combine multiple sine waves for organic random-looking movement
+       // X axis: Base -0.55
+       const moveX = Math.sin(time * 0.4) * 0.03 + Math.cos(time * 0.9) * 0.015;
+       
+       // Y axis: Base 0.0
+       const moveY = Math.cos(time * 0.5) * 0.03 + Math.sin(time * 0.8) * 0.015;
+       
+       meshRef.current.position.x = -0.55 + moveX;
+       meshRef.current.position.y = 0.0 + moveY;
     }
   });
 
