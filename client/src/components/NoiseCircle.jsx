@@ -774,8 +774,8 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; 
     
     // Wave parameters
-    float amplitude = 0.05; // Reduced from 0.15 (User: "smaller mountain/valley")
-    float frequency = 0.8;  // Reduced from 1.8 (User: "Spread horizontally")
+    float amplitude = 0.08; // User request: 0.08
+    float frequency = 0.8;
     float thickness = 0.08;
     float lineSpacing = 0.3;
     
@@ -808,9 +808,7 @@ void main() {
     vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.93 + edgeNoise * 0.15));
     
     // Blend: dark center, rainbow edges
-    // Ensure center isn't purely black if it looks weird, but design calls for dark center.
-    // Let's boost the color slightly in the center to ensure visibility if blended
-    vec3 centerColor = vec3(0.1); 
+    vec3 centerColor = vec3(0.05); // Very dark grey
     vec3 finalColor = mix(centerColor, rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
     
     // Film Grain
@@ -825,31 +823,39 @@ void main() {
     // Overall transparency
     float globalOpacity = 0.85;
 
-    // Right edge DISSOLVE EFFECT (Simplified & Clean)
-    // User request: "Unnatural", "Blend/Aberration gone?"
-    // Reverting to a cleaner Voronoi cut without the "ghostly" fade that might look muddy.
+    // Right edge TEXTURE EFFECT (Not disappearing)
+    // User request: "Not disappearing", "Reference doesn't disappear"
+    // Instead of fading out, we apply a "dry brush" or "distorted glass" texture on the right side.
     
-    // 1. Clean Noise Map
-    float chunks = voronoi(uv * 6.0); // Big geometric chunks
-    float grit = snoise(uv * 30.0);   // Fine detail
-    float noiseMap = chunks * 0.8 + grit * 0.2; // Dominated by chunks
+    // 1. Texture Map (Voronoi for cellular look)
+    float cells = voronoi(uv * 15.0); 
     
-    // 2. Gradient (Lifespan)
-    // Keep solid on left, fade on right
-    float fadeStart = 0.3;
-    float fadeEnd = 0.95;
-    float lifespan = 1.0 - smoothstep(fadeStart, fadeEnd, vUv.x);
+    // 2. Region Mask (Where to apply the effect)
+    // Start applying from x=0.2, fully active by x=0.8
+    float effectRegion = smoothstep(0.2, 0.9, vUv.x);
     
-    // 3. Dissolve Threshold
-    // Clean cut: if noiseMap > lifespan, discard.
-    // Use smoothstep for anti-aliased edge but keep it sharp (0.05 width)
-    float dissolve = smoothstep(noiseMap, noiseMap + 0.05, lifespan);
+    // 3. Modulate Alpha/Color based on texture
+    // Instead of discarding, we reduce alpha to make it semi-transparent/scratchy
+    // In the reference, it looks like the ink is running out or getting scratchy.
     
-    // Apply Global Opacity
-    float finalAlpha = baseAlpha * globalOpacity * dissolve;
+    // Map cells (0..1) to an alpha factor.
+    // High cell value = maintained opacity. Low cell value = reduced opacity.
+    // We mix between "Full Opacity" and "Textured Opacity" based on effectRegion.
+    
+    float texturedAlpha = smoothstep(0.2, 0.6, cells); // Threshold the noise to create holes/scratches
+    texturedAlpha = mix(0.3, 1.0, texturedAlpha); // Don't go to 0, minimum 0.3 opacity
+    
+    // Apply texture only in the effect region
+    float alphaMod = mix(1.0, texturedAlpha, effectRegion);
+    
+    // 4. Color Distortion in the textured region (Optional)
+    // Maybe desaturate or darken slightly where it's textured?
+    // finalColor = mix(finalColor, finalColor * 0.8, effectRegion * (1.0 - texturedAlpha));
+    
+    float finalAlpha = baseAlpha * globalOpacity * alphaMod;
 
-    // Discard only if completely invisible
-    if (finalAlpha < 0.001) discard;
+    // Standard alpha cleanup
+    if (finalAlpha < 0.01) discard;
     
     gl_FragColor = vec4(finalColor, finalAlpha);
 }
