@@ -732,31 +732,25 @@ void main() {
     // No rotation needed as calculation starts from PI/2 (Top)
     float distToLine = sdPentagram(uv, radius); 
     
-    // Thickness: Slightly increased to maintain visibility with blur
-    float thickness = 0.01 + shapeNoise * 0.001; 
+    // Thickness: Considerably thicker to ensure visibility
+    float thickness = 0.02 + shapeNoise * 0.002; 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
-    // distance is always positive, so we just check if it's less than thickness
     float starDist = distToLine - thickness;
     
-    // User requested "Blur" or "Noisy Fade (Kasure)"
-    // Reduced softness slightly to ensure it doesn't disappear (0.03 -> 0.015)
-    float softness = 0.015; 
+    // Softness: Reduced to ensure core is visible
+    float softness = 0.02; 
     
     // Create smooth edge (Blur)
     float baseAlpha = 1.0 - smoothstep(0.0, softness, starDist);
     
-    // Noisy Fade / Kasure effect (Chalky texture)
-    // Use high frequency noise to create random gaps/fading
-    float kasureNoise = snoise(uv * 200.0 + vec2(uTime * 0.0)); // Static-ish grain
+    // Noisy Fade / Kasure effect
+    // Made much subtler to prevent disappearing
+    float kasureNoise = snoise(uv * 150.0); 
+    float kasureMod = smoothstep(-0.2, 0.6, kasureNoise);
     
-    // Modulate alpha: maintain base visibility but erode with noise
-    // Made the erosion less aggressive (0.5 + 0.5 -> 0.7 + 0.3)
-    float kasureMod = smoothstep(-0.4, 0.5, kasureNoise);
-    
-    // Apply kasure to alpha (mix of blur and grainy texture)
-    // Ensure minimum visibility of 0.3 even in gaps
-    float alpha = baseAlpha * (0.3 + 0.7 * kasureMod);
+    // Alpha: Ensure base visibility is high (0.6 minimum)
+    float alpha = baseAlpha * (0.6 + 0.4 * kasureMod);
     
     // Edge distance for rainbow (using the distance field directly)
     // We want the rainbow to be on the line itself
@@ -806,11 +800,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - Moved up to -0.1 as requested
-    // y = -0.1 (Center-low)
-    // z = 0.5 (Safely in front)
-    // renderOrder = 999 (Force top)
-    <mesh position={[0, -0.1, 0.5]} renderOrder={999}>
+    // Position: Bottom Center - y=-0.1
+    // z = 0.6 (Moved slightly more forward to ensure it's on top of everything)
+    <mesh position={[0, -0.1, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
