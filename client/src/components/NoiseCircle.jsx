@@ -90,7 +90,7 @@ varying vec2 vUv;
 
 void main() {
   vUv = uv;
-  gl_Position = vec4(position.xy, 0.0, 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
 
@@ -382,9 +382,7 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    // 画像の位置を調整 (y: -0.8)
-    // 画像の高さが約1.6なので、中心を-0.8にすると上端がちょうどy=0（画面中央）付近に来ます
-    <mesh position={[0, -0.8, 0.1]}>
+    <mesh position={[0, -1.0, 0.1]}>
       <planeGeometry args={[1.092, 1.638]} />
       <shaderMaterial
         ref={materialRef}
