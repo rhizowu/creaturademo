@@ -1186,8 +1186,8 @@ export default function NoiseCircle() {
     // Moving this item to Right side avoids the donut.
     const basePositions = [
       [-0.25, 0.55, 0.15],  // Top Left
-      [0.45, 0.0, 0.14],    // "Top Right" moved to 350 deg -> Then moved Left-Up as requested
-      [-0.6, 0.0, 0.14],    // Left Center
+      [0.45, 0.0, 0.14],    // "Top Right" moved to 350 deg -> Then moved Left-Up
+      [-0.52, 0.3, 0.14],   // "Left Center" (180 deg) moved to 150 deg (Top Left side)
       [0.35, -0.5, 0.15],   // Bottom Right
       [-0.45, -0.45, 0.15]  // Bottom Left
     ];
