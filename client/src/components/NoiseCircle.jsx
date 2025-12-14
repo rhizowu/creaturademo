@@ -766,13 +766,9 @@ void main() {
     if (alpha < 0.01) discard;
 
     // "Integrate with background" (Ink-like)
-    // We use Normal Blending (Standard Transparency) with Pure Black color.
-    // Result = SrcAlpha * Black + (1-SrcAlpha) * Background
-    //        = 0 + (1-SrcAlpha) * Background
-    //        = Background * (1-Alpha)
-    // This creates a perfect Multiply effect for black ink without needing special blend modes.
-    
-    vec3 finalColor = vec3(0.0); // Pure Black
+    // User requested "Reddish Black" (赤黒く)
+    // Dark Red color
+    vec3 finalColor = vec3(0.2, 0.0, 0.0); 
     
     // Add some noise to the alpha to make it look like dry ink/texture
     float textureNoise = snoise(uv * 400.0 + uTime * 2.0);
@@ -1187,7 +1183,7 @@ export default function NoiseCircle() {
     // Donut is at Top Right (approx 45 degrees).
     // Moving this item to Right side avoids the donut.
     const basePositions = [
-      [-0.15, 0.55, 0.15],  // Top (Moved Right from -0.25 to -0.15)
+      [-0.05, 0.55, 0.15],  // Top (Moved to 95 degrees: x=-0.05, y=0.55)
       [0.45, 0.0, 0.14],    // "Top Right" moved to 350 deg -> Then moved Left-Up
       [-0.52, 0.3, 0.14],   // "Left Center" (180 deg) moved to 150 deg (Top Left side)
       [0.35, -0.5, 0.15],   // Bottom Right
