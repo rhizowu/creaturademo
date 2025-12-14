@@ -1,6 +1,6 @@
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Vector2 } from 'three';
+import { Vector2, TextureLoader } from 'three';
 
 // --- Background Noise Shader (Unchanged) ---
 const bgFragmentShader = `
@@ -80,6 +80,39 @@ void main() {
   vUv = uv;
   // Apply offset to position the donut at top-right
   gl_Position = vec4(position.xy + uOffset, 0.0, 1.0);
+}
+`;
+
+// --- Image Display Shader ---
+const imageVertexShader = `
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+const imageFragmentShader = `
+uniform sampler2D uTexture;
+uniform float uCircleRadius;
+
+varying vec2 vUv;
+
+void main() {
+    vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
+    float dist = length(uv);
+    
+    // Only show within circle boundary
+    if (dist > uCircleRadius) {
+        discard;
+    }
+    
+    // Sample texture with aspect ratio correction
+    vec2 texUv = vUv;
+    vec3 texColor = texture2D(uTexture, texUv).rgb;
+    
+    gl_FragColor = vec4(texColor, 1.0);
 }
 `;
 
@@ -327,11 +360,40 @@ const ShaderDonut = () => {
   );
 };
 
+const ImageDisplay = () => {
+  const materialRef = useRef(null);
+  const textureRef = useRef(null);
+  
+  const uniforms = useMemo(() => {
+    const loader = new TextureLoader();
+    const texture = loader.load('/ikuko_nagao_1765695285188.png');
+    textureRef.current = texture;
+    return {
+      uTexture: { value: texture },
+      uCircleRadius: { value: 0.45 } // 90% of circle boundary
+    };
+  }, []);
+
+  return (
+    <mesh position={[0, 0, 0.05]}>
+      <planeGeometry args={[1, 1]} />
+      <shaderMaterial
+        ref={materialRef}
+        vertexShader={imageVertexShader}
+        fragmentShader={imageFragmentShader}
+        uniforms={uniforms}
+        transparent={true}
+      />
+    </mesh>
+  );
+};
+
 export default function NoiseCircle() {
   return (
     <div className="w-full h-full rounded-full overflow-hidden relative">
       <Canvas camera={{ position: [0, 0, 1] }}>
         <NoiseBackground />
+        <ImageDisplay />
         <ShaderDonut />
       </Canvas>
     </div>
