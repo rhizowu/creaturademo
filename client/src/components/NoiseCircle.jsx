@@ -165,15 +165,23 @@ void main() {
     
     vec3 baseColor = vec3(r, g, b);
 
-    // Generate animated noise (Film Grain)
-    float noise = snoise(vUv * 800.0 + uTime * 5.0);
-    vec3 noiseLayer = vec3(noise * 0.2 + 0.5); // Intensity 0.2, center 0.5
+    // Generate animated noise (Film Grain) - Increased intensity for "Noisy" look
+    float noise = snoise(vUv * 500.0 + uTime * 10.0);
+    vec3 noiseLayer = vec3(noise * 0.4 + 0.5); // Intensity 0.2 -> 0.4
     
     // Apply overlay noise to the text
     vec3 finalColor = blendOverlay(baseColor, noiseLayer);
     
-    // Use slightly reduced alpha for ink-like effect, multiplied by uOpacity
-    gl_FragColor = vec4(finalColor, a * 0.95 * uOpacity);
+    // Apply noise to alpha for "kasure" (scratched) effect
+    // Use high freq noise for texture
+    float alphaNoise = snoise(vUv * 300.0 + vec2(0.0, uTime * 2.0));
+    float alphaMod = smoothstep(-0.5, 0.8, alphaNoise); 
+    
+    // Combine texture alpha, opacity prop, and noise modulation
+    // Base alpha * opacity * (noise modulation)
+    float finalAlpha = a * uOpacity * (0.7 + 0.3 * alphaMod);
+    
+    gl_FragColor = vec4(finalColor, finalAlpha);
 }
 `;
 
@@ -798,10 +806,10 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - Moved to -0.22 as requested
-    // y = -0.22
+    // Position: Bottom Center - Moved to -0.23 as requested
+    // y = -0.23
     // z = 0.6
-    <mesh position={[0, -0.22, 0.6]} renderOrder={999}>
+    <mesh position={[0, -0.23, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
