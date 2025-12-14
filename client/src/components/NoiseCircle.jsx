@@ -257,8 +257,9 @@ const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0 }) => {
     );
   }, []);
 
-  const baseWidth = 0.128;
-  const baseHeight = 0.224;
+  // Reduced by 20% from (0.128, 0.224)
+  const baseWidth = 0.1024;
+  const baseHeight = 0.1792;
 
   return (
     <mesh ref={meshRef} position={position}> 
