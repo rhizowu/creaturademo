@@ -830,8 +830,9 @@ const ShaderStar = () => {
 
   return (
     // Position: Moved to Top Right as requested
-    // z = 0.6
-    <mesh position={[0.45, 0.45, 0.6]} renderOrder={999}>
+    // z = 0.6 -> Moved to 0.2 to be within frustum (at z=0.6, visible range is +/- 0.3)
+    // x,y = 0.45 -> Moved to 0.35 to ensure visibility
+    <mesh position={[0.35, 0.35, 0.2]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
