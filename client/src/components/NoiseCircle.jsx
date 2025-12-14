@@ -762,7 +762,7 @@ void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
     // Star parameters
-    float size = 0.22; // Slightly smaller (was 0.25)
+    float size = 0.18; // Slightly smaller (was 0.22)
     
     // Add Simplex Noise to distort the shape (Organic feel like donut)
     float shapeNoise = snoise(uv * 12.0 + uTime * 0.5); 
@@ -829,9 +829,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Bottom Center - y=-0.23 -> Slightly right (0.05) -> Further right (0.12) -> Slightly Up (-0.18)
+    // Position: Moved to Top Right as requested
     // z = 0.6
-    <mesh position={[0.12, -0.18, 0.6]} renderOrder={999}>
+    <mesh position={[0.45, 0.45, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
