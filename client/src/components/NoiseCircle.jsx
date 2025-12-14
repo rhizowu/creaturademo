@@ -101,6 +101,10 @@ varying vec2 vUv;
 void main() {
     // Sample texture with alpha channel preserved
     vec4 texColor = texture2D(uTexture, vUv);
+    // Only render where texture is not transparent
+    if (texColor.a < 0.1) {
+        discard;
+    }
     gl_FragColor = texColor;
 }
 `;
@@ -290,14 +294,14 @@ const NoiseBackground = () => {
   });
 
   return (
-    <mesh position={[0, 0, 0.2]} renderOrder={100}>
+    <mesh position={[0, 0, 0.2]} renderOrder={1000}>
       <planeGeometry args={[2, 2]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={bgVertexShader}
         fragmentShader={bgFragmentShader}
         uniforms={uniforms}
-        depthTest={true}
+        depthTest={false}
       />
     </mesh>
   );
