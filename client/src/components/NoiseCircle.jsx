@@ -686,18 +686,33 @@ vec3 hsv2rgb(vec3 c) {
   return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
 }
 
-// Star SDF
-float sdStar5(in vec2 p, in float r, in float rf) {
-    const vec2 k1 = vec2(0.809016994375, -0.587785252292);
-    const vec2 k2 = vec2(-k1.x,k1.y);
-    p.x = abs(p.x);
-    p -= 2.0*max(dot(k1,p),0.0)*k1;
-    p -= 2.0*max(dot(k2,p),0.0)*k2;
-    p.x = abs(p.x);
-    p.y -= r;
-    vec2 ba = rf*vec2(-k1.y,k1.x) - vec2(0,1);
-    float h = clamp( dot(p,ba)/dot(ba,ba), 0.0, r );
-    return length(p-ba*h) * sign(p.y*ba.x-p.x*ba.y);
+// Star SDF (Pentagram - One Stroke Style)
+float sdSegment( in vec2 p, in vec2 a, in vec2 b ) {
+    vec2 pa = p-a, ba = b-a;
+    float h = clamp( dot(pa,ba)/dot(ba,ba), 0.0, 1.0 );
+    return length( pa - ba*h );
+}
+
+float sdPentagram(in vec2 p, in float r) {
+    float d = 1e10;
+    float PI = 3.14159265359;
+    
+    // 5 vertices
+    vec2 v[5];
+    for(int i=0; i<5; i++) {
+        // Start from Top (PI/2), go counter-clockwise (adding 2PI/5)
+        float ang = PI/2.0 + float(i) * 2.0 * PI / 5.0;
+        v[i] = vec2(cos(ang), sin(ang)) * r;
+    }
+    
+    // Connect vertices for Pentagram (0->2->4->1->3->0)
+    d = min(d, sdSegment(p, v[0], v[2]));
+    d = min(d, sdSegment(p, v[2], v[4]));
+    d = min(d, sdSegment(p, v[4], v[1]));
+    d = min(d, sdSegment(p, v[1], v[3]));
+    d = min(d, sdSegment(p, v[3], v[0]));
+    
+    return d;
 }
 
 void main() {
@@ -705,7 +720,6 @@ void main() {
     
     // Star parameters
     float size = 0.25; // Base size of the star
-    float ratio = 0.5; // Inner radius ratio (fatness of star)
     
     // Add Simplex Noise to distort the shape (Organic feel like donut)
     float shapeNoise = snoise(uv * 12.0 + uTime * 0.5); 
@@ -713,43 +727,31 @@ void main() {
     // Modulate size with noise for organic feel
     float radius = size + shapeNoise * 0.01; 
     
-    // Rotate 180 degrees (PI radians) or adjust as needed
-    // Currently uv.x, -uv.y flips Y. 
-    // Let's rotate 36 degrees (PI/5) or similar if it looks tilted.
-    // Standard sdStar5 usually points one vertex up.
-    // Let's try to rotate the UVs to fix "tilted" appearance.
-    
-    float rotAngle = 3.14159 / 10.0; // Rotate 18 degrees to align vertex
-    float c = cos(rotAngle);
-    float s = sin(rotAngle);
-    mat2 rot = mat2(c, -s, s, c);
-    vec2 rotatedUV = rot * vec2(uv.x, -uv.y);
-
-    // SDF Calculation for Star
-    float sdf = sdStar5(rotatedUV, radius, ratio); 
-    
-    // Only outline? Or filled? 
-    // Donut is an outline (abs(dist - radius) - thickness).
-    // Let's make the star an outline too to match the style?
-    // User said "Star shaped object... same effect as donut".
-    // Donut is a ring. A star "object" might imply filled, but "same effect" implies outline/hollow?
-    // Let's make it a thick outline star.
+    // SDF Calculation for Pentagram (Distance to the lines)
+    // No rotation needed as calculation starts from PI/2 (Top)
+    float distToLine = sdPentagram(uv, radius); 
     
     // Thickness: User requested 1/10th of previous size (0.04 -> 0.004)
-    float thickness = 0.004 + shapeNoise * 0.0005; // Thickness of the star line
-    float starDist = abs(sdf) - thickness;
+    float thickness = 0.004 + shapeNoise * 0.0005; 
     
-    float softness = 0.02;
+    // For line drawing: alpha is 1 inside the line (dist < thickness)
+    // distance is always positive, so we just check if it's less than thickness
+    float starDist = distToLine - thickness;
+    
+    float softness = 0.002; // Sharper edge for thin lines
     
     // Create smooth edge
+    // if starDist < 0, we are inside the line. 
+    // smoothstep from 0 to softness gives alpha fade at edge.
     float baseAlpha = 1.0 - smoothstep(0.0, softness, starDist);
     
-    // Edge distance for rainbow
-    float edgeDistance = smoothstep(-softness, softness, starDist);
+    // Edge distance for rainbow (using the distance field directly)
+    // We want the rainbow to be on the line itself
+    float edgeDistance = 1.0 - smoothstep(0.0, thickness * 0.5, distToLine);
     
     // Hue shift based on position
     float angle = atan(uv.y, uv.x);
-    float hueShift = (angle * 0.5 + 0.5) + edgeDistance * 0.3;
+    float hueShift = (angle * 0.5 + 0.5) + shapeNoise * 0.3;
     
     // Add noise for texture
     float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
@@ -758,8 +760,7 @@ void main() {
     vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.93 + edgeNoise * 0.15));
     
     // Blend: dark center (transparent-ish), rainbow edges
-    // Donut has vec3(0.0) center.
-    vec3 finalColor = mix(vec3(0.0), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.5);
+    vec3 finalColor = mix(vec3(0.0), rainbowColor, 0.8); // Mostly rainbow color for the thin line
     
     // Apply alpha
     float alpha = baseAlpha;
