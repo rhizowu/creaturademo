@@ -369,10 +369,10 @@ void main() {
     // Random glitch using hash function for non-periodic behavior
     // We sample randomness at 20fps and 50fps
     float glitchTime = uTime * 20.0; 
-    float r = fract(sin(floor(glitchTime) * 12.9898) * 43758.5453);
+    float randVal = fract(sin(floor(glitchTime) * 12.9898) * 43758.5453);
     
     // Main Glitch: Threshold -> only glitch ~5% of the time, but completely random
-    float mainGlitch = step(0.95, r) * r; // 0.0 or 0.95-1.0 range
+    float mainGlitch = step(0.95, randVal) * randVal; // 0.0 or 0.95-1.0 range
     
     // Micro Glitch: Faster, sharper, rarer (2% chance)
     float r2 = fract(sin(floor(uTime * 60.0) * 78.233) * 43758.5453);
