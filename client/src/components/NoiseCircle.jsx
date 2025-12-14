@@ -383,7 +383,7 @@ const ImageDisplay = () => {
 
   return (
     <mesh position={[0, -0.15, 0.1]}>
-      <planeGeometry args={[0.91, 1.365]} />
+      <planeGeometry args={[1.092, 1.638]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={imageVertexShader}
