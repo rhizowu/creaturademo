@@ -401,6 +401,7 @@ const ImageDisplay = () => {
         fragmentShader={imageFragmentShader}
         uniforms={uniformsRef.current}
         transparent={true}
+        depthWrite={false}
       />
     </mesh>
   );
