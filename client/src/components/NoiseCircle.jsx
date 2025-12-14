@@ -213,6 +213,29 @@ const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0 }) => {
       meshRef.current.position.x = position[0] + noiseX;
       meshRef.current.position.y = position[1] + noiseY;
       meshRef.current.position.z = position[2];
+      
+      // Animate opacity between 0.5 and 1.0
+      // Use sine wave based on time and seed for unique animation per instance
+      // sin varies from -1 to 1. 
+      // (sin + 1) / 2 varies from 0 to 1.
+      // We want range 0.5 to 1.0.
+      // So: 0.5 + 0.5 * ((sin + 1) / 2) = 0.5 + 0.25 * (sin + 1)
+      const opacityAnim = 0.5 + 0.5 * ((Math.sin(time * 2.0 + seed * 10.0) + 1.0) / 2.0);
+      
+      // If the prop opacity is 1.0 (the "special" one), we can keep it 1.0 or animate it too?
+      // The user request: "ランダムな透明度: 0.5〜1.0間でアニメーション" (Animate random opacity between 0.5 and 1.0)
+      // This implies all of them should animate.
+      // However, previous request said "one is 1.0".
+      // Let's make the "special" one (opacity prop >= 0.99) stay mostly opaque but breathe slightly (0.8-1.0),
+      // and others breathe more deeply (0.5-1.0).
+      
+      if (opacity >= 0.99) {
+          // Subtle breathing for the "main" one
+          materialRef.current.uniforms.uOpacity.value = 0.85 + 0.15 * Math.sin(time * 1.5 + seed * 5.0); 
+      } else {
+          // Full range breathing for others
+          materialRef.current.uniforms.uOpacity.value = opacityAnim;
+      }
     }
   });
 
