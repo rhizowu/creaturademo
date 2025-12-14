@@ -880,10 +880,12 @@ const ShaderWave = () => {
     if (meshRef.current) {
        // Combine multiple sine waves for organic random-looking movement
        // X axis: Base -0.55
-       const moveX = Math.sin(time * 0.4) * 0.03 + Math.cos(time * 0.9) * 0.015;
+       // Reduced amplitude significantly (0.03 -> 0.005, 0.015 -> 0.002)
+       const moveX = Math.sin(time * 0.4) * 0.005 + Math.cos(time * 0.9) * 0.002;
        
        // Y axis: Base 0.0
-       const moveY = Math.cos(time * 0.5) * 0.03 + Math.sin(time * 0.8) * 0.015;
+       // Reduced amplitude significantly (0.03 -> 0.005, 0.015 -> 0.002)
+       const moveY = Math.cos(time * 0.5) * 0.005 + Math.sin(time * 0.8) * 0.002;
        
        meshRef.current.position.x = -0.55 + moveX;
        meshRef.current.position.y = 0.0 + moveY;
