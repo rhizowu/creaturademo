@@ -828,9 +828,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Reverted to Bottom Center/Right (Original) + Moved Right 20px (approx 0.03)
-    // z = 0.6
-    <mesh position={[0.15, -0.18, 0.6]} renderOrder={999}>
+    // Position: Reverted to Bottom Center/Right (Original) + Moved Right 20px (approx 0.03) -> Moved Left 80px (approx -0.14)
+    // Old x: 0.15. New x: 0.15 - 0.14 = 0.01
+    <mesh position={[0.01, -0.18, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
@@ -1220,16 +1220,17 @@ const ImageDisplay = () => {
 export default function NoiseCircle() {
   // Generate configuration for 5 random text overlays
   const textOverlays = useMemo(() => {
-    // 5 distinct zones. User requested moving Top Right to "350 degrees" to avoid donut.
-    // 350 degrees is -10 degrees (Right side, slightly down).
-    // Donut is at Top Right (approx 45 degrees).
-    // Moving this item to Right side avoids the donut.
+    // 5 distinct zones -> Reduced to 4.
+    // 1. Top (60 deg)
+    // 2. Ten-sho (180 deg -> Moved Top Right)
+    // 3. 135 deg -> Moved to 120 deg
+    // 4. Kannon (260 deg -> Moved Right)
+    // 5. 240 deg -> DELETED
     const basePositions = [
-      [0.28, 0.48, 0.15],   // Top (Moved from 95 deg to 60 deg: x=0.28, y=0.48)
-      [-0.5, 0.0, 0.14],    // "Ten-sho" moved to 180 deg (Left Center)
-      [-0.52, 0.3, 0.14],   // "Left Center" (180 deg) moved to 150 deg (Top Left side)
-      [-0.15, -0.5, 0.15],  // "300 deg" moved to 260 deg (Bottom Left: x=-0.15, y=-0.5)
-      [-0.45, -0.45, 0.15]  // Bottom Left
+      [0.28, 0.48, 0.15],   // Top (60 deg) - Unchanged
+      [-0.4, 0.1, 0.14],    // "Ten-sho" (180 deg) moved "Slightly Top Right" (x: -0.5 -> -0.4, y: 0.0 -> 0.1)
+      [-0.25, 0.43, 0.14],  // "Left Center" (135/150 deg) moved to 120 deg (x: -0.25, y: 0.43)
+      [-0.05, -0.5, 0.15],  // "Kannon" (260 deg) moved Right 60px (approx 0.1) (x: -0.15 -> -0.05)
     ];
     
     // Pick a random index to be fully opaque (1.0)
@@ -1241,14 +1242,19 @@ export default function NoiseCircle() {
       
       let textureUrl = '/teki_1765704087024.png';
       
-      // Index 1: "Ten-sho" (Moved to 180 deg)
+      // Index 1: "Ten-sho" 
+      // User request: "Enlarge 15%"
+      // Previous scale base: 1.1. New base: 1.1 * 1.15 = 1.265.
       if (i === 1) {
-        scale = 1.1 + Math.random() * 0.3; 
+        scale = 1.265 + Math.random() * 0.3; 
         textureUrl = '/ten_1765788994202.png'; 
       }
 
-      // Index 3: "300 deg" moved to 260 deg. Replace texture.
+      // Index 3: "Kannon" (kan_...png)
+      // User request: "Enlarge 30%"
+      // Normal scale is ~1.0 (0.7-1.3). Let's set base to 1.3.
       if (i === 3) {
+         scale = 1.3 + Math.random() * 0.3;
          textureUrl = '/kan_1765790272413.png';
       }
       
