@@ -1236,13 +1236,11 @@ const ShaderCircle = () => {
   });
 
   return (
-    // Position: 225° moved right 100px, down 15px
-    // 225° base: x: cos(225°)*0.55 ≈ -0.389, y: sin(225°)*0.55 ≈ -0.389
-    // Move right 100px (≈0.195), down 15px (≈0.026)
-    // New: x: -0.389 + 0.195 = -0.194, y: -0.389 - 0.026 = -0.415
-    <mesh position={[-0.194, -0.415, 0.05]}>
-      {/* Size: 60% of donut (0.36) enlarged 30% = 0.468 */}
-      <planeGeometry args={[0.468, 0.468]} />
+    // Position: moved left 200px from -0.194
+    // 200px left: -0.194 - 0.39 = -0.584
+    <mesh position={[-0.584, -0.415, 0.05]}>
+      {/* Size: 0.60 */}
+      <planeGeometry args={[0.60, 0.60]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={circleVertexShader}
