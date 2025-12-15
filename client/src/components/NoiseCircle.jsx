@@ -1193,10 +1193,10 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    // Position: [-0.05, -0.25, 0.1] -> Moved slightly left to [-0.10] -> Slightly right to [-0.06] -> x: -0.03 -> Left to -0.08
-    <mesh position={[-0.08, -0.25, 0.1]}>
-      {/* Reduced size by approx 10% then increased by 5% (0.98 -> 1.03, 1.47 -> 1.54) */}
-      <planeGeometry args={[1.03, 1.54]} />
+    // Position: [-0.05, -0.327, 0.1] -> Moved right 20px (-0.08 -> -0.05), Scaled down 10%, Adjusted Y to keep bottom fixed
+    <mesh position={[-0.05, -0.327, 0.1]}>
+      {/* Reduced size by 10% (1.03 -> 0.927, 1.54 -> 1.386) */}
+      <planeGeometry args={[0.927, 1.386]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={imageVertexShader}
