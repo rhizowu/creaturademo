@@ -188,6 +188,7 @@ void main() {
 const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0, textureUrl = '/teki_1765704087024.png' }) => {
   const materialRef = useRef(null);
   const meshRef = useRef(null);
+  const aspectRatioRef = useRef(1.0); // Store texture aspect ratio
   const uniformsRef = useRef({
     uTexture: { value: null },
     uTime: { value: 0 },
@@ -259,6 +260,12 @@ const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0, texture
             materialRef.current.uniforms.uTexture.value = texture;
           }
         }
+        // Store the texture's aspect ratio for proper rendering
+        if (texture && texture.source && texture.source.data) {
+          const w = texture.source.data.width;
+          const h = texture.source.data.height;
+          aspectRatioRef.current = w / h;
+        }
       },
       undefined,
       (error) => console.error('Failed to load text texture:', error)
@@ -268,10 +275,11 @@ const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0, texture
   // Reduced by 20% from (0.128, 0.224)
   const baseWidth = 0.1024;
   const baseHeight = 0.1792;
+  const aspectRatio = aspectRatioRef.current;
 
   return (
     <mesh ref={meshRef} position={position}> 
-      <planeGeometry args={[baseWidth * scale, baseHeight * scale]} />
+      <planeGeometry args={[baseWidth * scale * aspectRatio, baseHeight * scale]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={textVertexShader}
@@ -1393,7 +1401,7 @@ export default function NoiseCircle() {
     // 4. Kannon (260 deg -> Moved Right)
     // 5. 240 deg -> DELETED
     const basePositions = [
-      [0.348, 0.430, 0.15],   // "Teki" (的中) moved right-down 35px (x: 0.28 + 0.068 = 0.348, y: 0.48 - 0.050 = 0.430)
+      [0.348, 0.376, 0.15],   // "Teki" (的中) moved down 30px more (y: 0.430 - 0.054 = 0.376)
       [-0.434, 0.134, 0.14], // "Ten-sho" (180 deg) moved Top-Left 20px (x: -0.4 -> -0.434, y: 0.1 -> 0.134)
       [-0.308, 0.466, 0.14],  // "Kami" moved up 40px (x: -0.308, y: 0.412 + 0.054 = 0.466)
       [0.25, -0.40, 0.15],  // "Kannon" (260 deg) moved Top-Right 30px (x: 0.20->0.25, y: -0.45->-0.40)
@@ -1409,9 +1417,9 @@ export default function NoiseCircle() {
       let textureUrl = '/teki_1765704087024.png';
       
       // Index 0: "Teki" (的中)
-      // User request: Change to new image
+      // User request: 15% enlarge
       if (i === 0) {
-        scale = 0.7 + Math.random() * 0.6;
+        scale = (0.7 + Math.random() * 0.6) * 1.15;
         textureUrl = '/teki_1765791687506.png'; 
       }
 
