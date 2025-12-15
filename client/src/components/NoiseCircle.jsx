@@ -1190,35 +1190,40 @@ void main() {
     // Create smooth edge
     float baseAlpha = 1.0 - smoothstep(0.0, softness, edgeDist);
     
-    // Glow effect: Create a halo around the circle edge
-    float glowRadius = radius + 0.12;
+    // Flickering edge effect: based on time and angle
+    float angle = atan(uv.y, uv.x);
+    float flicker = sin(angle * 8.0 + uTime * 8.0) * 0.5 + 0.5; // Oscillate 0 to 1
+    flicker *= sin(uTime * 5.0) * 0.3 + 0.7; // Add time-based flicker
+    
+    // Glow effect: Enhanced with more intensity
+    float glowRadius = radius + 0.18; // Increased glow radius
     float glowEdgeDist = dist - glowRadius;
-    float glowSoftness = 0.25; // Softer glow falloff
-    float glowAlpha = (1.0 - smoothstep(-0.05, glowSoftness, glowEdgeDist)) * 0.6;
+    float glowSoftness = 0.35; // Softer glow falloff
+    float glowAlpha = (1.0 - smoothstep(-0.08, glowSoftness, glowEdgeDist)) * (0.7 + flicker * 0.3); // Flickering glow
     
     // Discard if completely transparent
     if (baseAlpha < 0.01 && glowAlpha < 0.01) discard;
     
-    // Darker Navy Blue color
-    vec3 baseColor = vec3(30.0/255.0, 45.0/255.0, 65.0/255.0); // Darker
+    // Near-black color (dark navy closer to black)
+    vec3 baseColor = vec3(15.0/255.0, 20.0/255.0, 30.0/255.0); // Much darker, closer to black
     
-    // Glow color (lighter, more luminous)
-    vec3 glowColor = vec3(80.0/255.0, 110.0/255.0, 150.0/255.0); // Light blue glow
+    // Glow color (bright white/cyan glow)
+    vec3 glowColor = vec3(150.0/255.0, 180.0/255.0, 220.0/255.0); // Bright glow
     
     // Add film grain
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
-    baseColor += vec3(filmGrain * 0.03);
+    baseColor += vec3(filmGrain * 0.02);
     
     // Overlay noise
     float overlayNoise = snoise(uv * 800.0 + uTime * 5.0);
     vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5);
-    baseColor = mix(baseColor, noiseLayer, 0.2);
+    baseColor = mix(baseColor, noiseLayer, 0.15);
     
-    // Blend glow and base
+    // Blend glow and base with flickering effect
     vec3 finalColor = mix(baseColor, glowColor, glowAlpha);
-    float finalAlpha = mix(baseAlpha, glowAlpha, glowAlpha * 0.5) * 0.9;
+    float finalAlpha = mix(baseAlpha, glowAlpha, glowAlpha * 0.6) * 0.95;
     
-    gl_FragColor = vec4(finalColor, max(baseAlpha * 0.9, finalAlpha));
+    gl_FragColor = vec4(finalColor, max(baseAlpha * 0.95, finalAlpha));
 }
 `;
 
@@ -1394,12 +1399,11 @@ export default function NoiseCircle() {
         textureUrl = '/ten_1765791687506.png'; 
       }
 
-      // Index 2: "Teki" (的中) at 120 deg -> moved to 134 deg and 20% shrink
-      // User request: Move to 134° and shrink 20%
-      // 134° position: x = cos(134°) * 0.5 ≈ -0.347, y = sin(134°) * 0.5 ≈ 0.360
+      // Index 2: "Kami" (神) at 134 deg
+      // User request: Change to new image
       if (i === 2) {
         scale = 0.8 + Math.random() * 0.2; // Base 0.8 instead of random (20% shrink)
-        textureUrl = '/teki_1765791687506.png'; 
+        textureUrl = '/kami_1765792857930.png'; 
       }
 
       // Index 3: "Kannon" (kan_...png)
