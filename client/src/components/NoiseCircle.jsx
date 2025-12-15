@@ -1130,6 +1130,116 @@ void main() {
 }
 `;
 
+// --- Circle Shader (for 225° bottom left) ---
+const circleVertexShader = `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+}
+`;
+
+const circleFragmentShader = `
+uniform float uTime;
+
+varying vec2 vUv;
+
+vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
+float snoise(vec2 v){
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439,
+           -0.577350269189626, 0.024390243902439);
+  vec2 i  = floor(v + dot(v, C.yy) );
+  vec2 x0 = v -   i + dot(i, C.xx);
+  vec2 i1;
+  i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  i = mod(i, 289.0);
+  vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
+  + i.x + vec3(0.0, i1.x, 1.0 ));
+  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
+  m = m*m ;
+  m = m*m ;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 ox = floor(x + 0.5);
+  vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
+  vec3 g;
+  g.x  = a0.x  * x0.x  + h.x  * x0.y;
+  g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+  return 130.0 * dot(m, g);
+}
+
+void main() {
+    // UV coordinates: -1 to 1
+    vec2 uv = vUv * 2.0 - 1.0;
+    
+    // Circle distance from center
+    float dist = length(uv);
+    
+    // Circle radius
+    float radius = 0.4; // Smaller than donut (0.6)
+    
+    // Edge distance (for blur/feather)
+    float edgeDist = dist - radius;
+    
+    // Enhanced blur: increased softness for more blur/smudge
+    float softness = 0.15; // Increased for more blur
+    
+    // Create smooth edge
+    float baseAlpha = 1.0 - smoothstep(0.0, softness, edgeDist);
+    
+    // Discard if too transparent
+    if (baseAlpha < 0.01) discard;
+    
+    // Navy Blue color (same as donut)
+    vec3 color = vec3(46.0/255.0, 65.0/255.0, 92.0/255.0);
+    
+    // Add film grain
+    float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
+    color += vec3(filmGrain * 0.05);
+    
+    // Overlay noise
+    float overlayNoise = snoise(uv * 800.0 + uTime * 5.0);
+    vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5);
+    color = mix(color, noiseLayer, 0.3);
+    
+    gl_FragColor = vec4(color, baseAlpha * 0.9);
+}
+`;
+
+const ShaderCircle = () => {
+  const materialRef = useRef(null);
+  
+  const uniforms = useMemo(() => ({
+    uTime: { value: 0 }
+  }), []);
+
+  useFrame((state) => {
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
+    }
+  });
+
+  return (
+    // Position: 225° (bottom-left, cut off)
+    // 225° = x: cos(225°)*0.55 ≈ -0.389, y: sin(225°)*0.55 ≈ -0.389
+    <mesh position={[-0.389, -0.389, 0.05]}>
+      {/* Size: 60% of donut (0.6 * 0.6 = 0.36) */}
+      <planeGeometry args={[0.36, 0.36]} />
+      <shaderMaterial
+        ref={materialRef}
+        vertexShader={circleVertexShader}
+        fragmentShader={circleFragmentShader}
+        uniforms={uniforms}
+        transparent={true}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+};
+
 const ShaderWave = () => {
   const materialRef = useRef(null);
   const meshRef = useRef(null);
@@ -1243,7 +1353,7 @@ export default function NoiseCircle() {
     const basePositions = [
       [0.28, 0.48, 0.15],   // Top (60 deg) - Unchanged
       [-0.434, 0.134, 0.14], // "Ten-sho" (180 deg) moved Top-Left 20px (x: -0.4 -> -0.434, y: 0.1 -> 0.134)
-      [-0.25, 0.43, 0.14],  // "Left Center" (135/150 deg) moved to 120 deg (x: -0.25, y: 0.43)
+      [-0.347, 0.360, 0.14],  // "Teki" moved to 134 deg (x = cos(134°)*0.5 ≈ -0.347, y = sin(134°)*0.5 ≈ 0.360)
       [0.25, -0.40, 0.15],  // "Kannon" (260 deg) moved Top-Right 30px (x: 0.20->0.25, y: -0.45->-0.40)
     ];
     
@@ -1269,6 +1379,14 @@ export default function NoiseCircle() {
       if (i === 1) {
         scale = 1.265 + Math.random() * 0.3; 
         textureUrl = '/ten_1765791687506.png'; 
+      }
+
+      // Index 2: "Teki" (的中) at 120 deg -> moved to 134 deg and 20% shrink
+      // User request: Move to 134° and shrink 20%
+      // 134° position: x = cos(134°) * 0.5 ≈ -0.347, y = sin(134°) * 0.5 ≈ 0.360
+      if (i === 2) {
+        scale = 0.8 + Math.random() * 0.2; // Base 0.8 instead of random (20% shrink)
+        textureUrl = '/teki_1765791687506.png'; 
       }
 
       // Index 3: "Kannon" (kan_...png)
@@ -1320,6 +1438,7 @@ export default function NoiseCircle() {
         <ShaderDonut />
         <ShaderStar />
         <ShaderWave />
+        <ShaderCircle />
         <NoiseBackground />
       </Canvas>
     </div>
