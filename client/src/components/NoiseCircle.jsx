@@ -828,9 +828,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Reverted to Bottom Center/Right (Original) + Moved Right 20px (approx 0.03) -> Moved Left 80px (approx -0.14) -> Moved Left another 80px (-0.14)
-    // Old x: 0.01. New x: 0.01 - 0.14 = -0.13
-    <mesh position={[-0.13, -0.18, 0.6]} renderOrder={999}>
+    // Position: Star moved to Woman's Left Shoulder position
+    // Woman is at x=0.0. Viewer's Left Shoulder approx x=-0.25, y=-0.05
+    <mesh position={[-0.25, -0.05, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
@@ -1197,12 +1197,8 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    // Position: [-0.05, -0.327, 0.1] -> Moved right 20px (-0.08 -> -0.05), Scaled down 10%, Adjusted Y to keep bottom fixed
-    // Now: Scale UP 5% from current.
-    // Current: 0.927 x 1.386. New: 0.973 x 1.455.
-    // Bottom position maintained. Current Y: -0.327. Height diff: 0.069. Shift up by 0.0345.
-    // New Y: -0.2925.
-    <mesh position={[-0.05, -0.2925, 0.1]}>
+    // Position: [-0.05, -0.2925, 0.1] -> Moved right 30px (-0.05 -> 0.0)
+    <mesh position={[0.0, -0.2925, 0.1]}>
       {/* Increased size by 5% from previous step */}
       <planeGeometry args={[0.973, 1.455]} />
       <shaderMaterial
@@ -1230,7 +1226,7 @@ export default function NoiseCircle() {
       [0.28, 0.48, 0.15],   // Top (60 deg) - Unchanged
       [-0.4, 0.1, 0.14],    // "Ten-sho" (180 deg) moved "Slightly Top Right" (x: -0.5 -> -0.4, y: 0.0 -> 0.1)
       [-0.25, 0.43, 0.14],  // "Left Center" (135/150 deg) moved to 120 deg (x: -0.25, y: 0.43)
-      [0.05, -0.5, 0.15],   // "Kannon" (260 deg) moved Right 60px (approx 0.1) (x: -0.05 -> 0.05)
+      [0.15, -0.5, 0.15],   // "Kannon" (260 deg) moved Right 60px (approx 0.1) (x: 0.05 -> 0.15)
     ];
     
     // Pick a random index to be fully opaque (1.0)
@@ -1251,9 +1247,9 @@ export default function NoiseCircle() {
       }
 
       // Index 3: "Kannon" (kan_...png)
-      // User request: "Shrink 10%" (from 1.3 base) -> 1.3 * 0.9 = 1.17
+      // User request: "Shrink 5%" (from 1.17 base) -> 1.17 * 0.95 = 1.11
       if (i === 3) {
-         scale = 1.17 + Math.random() * 0.3;
+         scale = 1.11 + Math.random() * 0.3;
          textureUrl = '/kan_1765790272413.png';
       }
       
