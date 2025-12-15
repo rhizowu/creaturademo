@@ -1086,7 +1086,7 @@ void main() {
     finalColor = blendOverlay(finalColor, noiseLayer);
     
     // Overall transparency
-    float globalOpacity = 0.85;
+    float globalOpacity = 1.0;
 
     // Right edge TEXTURE EFFECT (Dry Brush / Chalk / Sand)
     // User request: "White balls again", "Reference uses Voronoi?" -> Reference uses grain/white noise.
