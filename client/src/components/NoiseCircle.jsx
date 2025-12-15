@@ -774,8 +774,8 @@ void main() {
     // No rotation needed as calculation starts from PI/2 (Top)
     float distToLine = sdPentagram(uv, radius); 
     
-    // Thickness: User requested thicker (0.003 -> 0.006 -> 0.004)
-    float thickness = 0.004 + shapeNoise * 0.001; 
+    // Thickness: User requested thicker (0.003 -> 0.006 -> 0.004 -> 0.006)
+    float thickness = 0.006 + shapeNoise * 0.001; 
     
     // For line drawing: alpha is 1 inside the line (dist < thickness)
     float starDist = distToLine - thickness;
@@ -798,9 +798,8 @@ void main() {
     if (alpha < 0.01) discard;
 
     // "Integrate with background" (Ink-like)
-    // User requested "Reddish Black" (赤黒く)
-    // Dark Red color
-    vec3 finalColor = vec3(0.2, 0.0, 0.0); 
+    // User requested "Same color as circle" (White)
+    vec3 finalColor = vec3(1.0, 1.0, 1.0); 
     
     // Add some noise to the alpha to make it look like dry ink/texture
     float textureNoise = snoise(uv * 400.0 + uTime * 2.0);
@@ -1057,8 +1056,10 @@ void main() {
     vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.93 + edgeNoise * 0.15));
     
     // Blend: dark center, rainbow edges
-    vec3 centerColor = vec3(0.05); // Very dark grey
-    vec3 finalColor = mix(centerColor, rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
+    // User requested "Same color as circle" (White)
+    vec3 centerColor = vec3(1.0); // White
+    // Use white instead of rainbow for consistency
+    vec3 finalColor = vec3(1.0); 
     
     // Film Grain
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
@@ -1221,7 +1222,7 @@ export default function NoiseCircle() {
     // Donut is at Top Right (approx 45 degrees).
     // Moving this item to Right side avoids the donut.
     const basePositions = [
-      [-0.05, 0.55, 0.15],  // Top (Moved to 95 degrees: x=-0.05, y=0.55)
+      [0.28, 0.48, 0.15],   // Top (Moved from 95 deg to 60 deg: x=0.28, y=0.48)
       [0.45, 0.0, 0.14],    // "Top Right" moved to 350 deg -> Then moved Left-Up
       [-0.52, 0.3, 0.14],   // "Left Center" (180 deg) moved to 150 deg (Top Left side)
       [0.35, -0.5, 0.15],   // Bottom Right
