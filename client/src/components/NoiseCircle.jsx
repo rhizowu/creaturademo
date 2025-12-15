@@ -1190,25 +1190,23 @@ void main() {
     // Create smooth edge
     float baseAlpha = 1.0 - smoothstep(0.0, softness, edgeDist);
     
-    // Flickering edge effect: based on time and angle
-    float angle = atan(uv.y, uv.x);
-    float flicker = sin(angle * 8.0 + uTime * 8.0) * 0.5 + 0.5; // Oscillate 0 to 1
-    flicker *= sin(uTime * 5.0) * 0.3 + 0.7; // Add time-based flicker
+    // Glow expansion/contraction animation (breathing effect)
+    float breathing = sin(uTime * 2.5) * 0.08 + 0.12; // Oscillate glow radius
     
-    // Glow effect: Enhanced with more intensity
-    float glowRadius = radius + 0.18; // Increased glow radius
+    // Glow effect: Enhanced with more intensity and breathing animation
+    float glowRadius = radius + breathing; // Dynamic glow radius
     float glowEdgeDist = dist - glowRadius;
     float glowSoftness = 0.35; // Softer glow falloff
-    float glowAlpha = (1.0 - smoothstep(-0.08, glowSoftness, glowEdgeDist)) * (0.7 + flicker * 0.3); // Flickering glow
+    float glowAlpha = (1.0 - smoothstep(-0.08, glowSoftness, glowEdgeDist)) * 0.65;
     
     // Discard if completely transparent
     if (baseAlpha < 0.01 && glowAlpha < 0.01) discard;
     
-    // Near-black color (dark navy closer to black)
-    vec3 baseColor = vec3(15.0/255.0, 20.0/255.0, 30.0/255.0); // Much darker, closer to black
+    // Very dark, nearly black color
+    vec3 baseColor = vec3(8.0/255.0, 10.0/255.0, 15.0/255.0); // Almost pure black
     
-    // Glow color (bright white/cyan glow)
-    vec3 glowColor = vec3(150.0/255.0, 180.0/255.0, 220.0/255.0); // Bright glow
+    // Dark glow color (muted, dim light)
+    vec3 glowColor = vec3(60.0/255.0, 80.0/255.0, 110.0/255.0); // Dark blue glow, not cyan
     
     // Add film grain
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
@@ -1219,7 +1217,7 @@ void main() {
     vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5);
     baseColor = mix(baseColor, noiseLayer, 0.15);
     
-    // Blend glow and base with flickering effect
+    // Blend glow and base
     vec3 finalColor = mix(baseColor, glowColor, glowAlpha);
     float finalAlpha = mix(baseAlpha, glowAlpha, glowAlpha * 0.6) * 0.95;
     
@@ -1244,8 +1242,8 @@ const ShaderCircle = () => {
     // Position: moved left 200px from -0.194
     // 200px left: -0.194 - 0.39 = -0.584
     <mesh position={[-0.584, -0.415, 0.05]}>
-      {/* Size: 0.60 */}
-      <planeGeometry args={[0.60, 0.60]} />
+      {/* Size: 0.60 * 1.15 = 0.69 */}
+      <planeGeometry args={[0.69, 0.69]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={circleVertexShader}
@@ -1371,7 +1369,7 @@ export default function NoiseCircle() {
     const basePositions = [
       [0.28, 0.48, 0.15],   // Top (60 deg) - Unchanged
       [-0.434, 0.134, 0.14], // "Ten-sho" (180 deg) moved Top-Left 20px (x: -0.4 -> -0.434, y: 0.1 -> 0.134)
-      [-0.347, 0.360, 0.14],  // "Teki" moved to 134 deg (x = cos(134°)*0.5 ≈ -0.347, y = sin(134°)*0.5 ≈ 0.360)
+      [-0.308, 0.412, 0.14],  // "Kami" moved to 134 deg, then right-up 30px (x: -0.347 + 0.039 = -0.308, y: 0.360 + 0.052 = 0.412)
       [0.25, -0.40, 0.15],  // "Kannon" (260 deg) moved Top-Right 30px (x: 0.20->0.25, y: -0.45->-0.40)
     ];
     
