@@ -1202,8 +1202,8 @@ void main() {
     // Discard if completely transparent
     if (baseAlpha < 0.01 && glowAlpha < 0.01) discard;
     
-    // Very dark, nearly black color
-    vec3 baseColor = vec3(8.0/255.0, 10.0/255.0, 15.0/255.0); // Almost pure black
+    // Very dark, nearly pure black color
+    vec3 baseColor = vec3(3.0/255.0, 4.0/255.0, 6.0/255.0); // Much closer to pure black
     
     // Dark glow color (muted, dim light)
     vec3 glowColor = vec3(60.0/255.0, 80.0/255.0, 110.0/255.0); // Dark blue glow, not cyan
@@ -1242,8 +1242,8 @@ const ShaderCircle = () => {
     // Position: moved left 200px from -0.194
     // 200px left: -0.194 - 0.39 = -0.584
     <mesh position={[-0.584, -0.415, 0.05]}>
-      {/* Size: 0.60 * 1.15 = 0.69 */}
-      <planeGeometry args={[0.69, 0.69]} />
+      {/* Size: 0.69 * 1.20 = 0.828 */}
+      <planeGeometry args={[0.828, 0.828]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={circleVertexShader}
