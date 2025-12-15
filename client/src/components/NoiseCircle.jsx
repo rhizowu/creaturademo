@@ -185,7 +185,7 @@ void main() {
 }
 `;
 
-const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0 }) => {
+const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0, textureUrl = '/teki_1765704087024.png' }) => {
   const materialRef = useRef(null);
   const meshRef = useRef(null);
   const uniformsRef = useRef({
@@ -251,7 +251,7 @@ const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0 }) => {
   useEffect(() => {
     const loader = new TextureLoader();
     loader.load(
-      '/teki_1765704087024.png',
+      textureUrl,
       (texture) => {
         if (uniformsRef.current) {
           uniformsRef.current.uTexture.value = texture;
@@ -263,7 +263,7 @@ const TextOverlay = ({ position, scale = 1.0, opacity = 1.0, seed = 0.0 }) => {
       undefined,
       (error) => console.error('Failed to load text texture:', error)
     );
-  }, []);
+  }, [textureUrl]);
 
   // Reduced by 20% from (0.128, 0.224)
   const baseWidth = 0.1024;
@@ -1194,9 +1194,13 @@ const ImageDisplay = () => {
 
   return (
     // Position: [-0.05, -0.327, 0.1] -> Moved right 20px (-0.08 -> -0.05), Scaled down 10%, Adjusted Y to keep bottom fixed
-    <mesh position={[-0.05, -0.327, 0.1]}>
-      {/* Reduced size by 10% (1.03 -> 0.927, 1.54 -> 1.386) */}
-      <planeGeometry args={[0.927, 1.386]} />
+    // Now: Scale UP 5% from current.
+    // Current: 0.927 x 1.386. New: 0.973 x 1.455.
+    // Bottom position maintained. Current Y: -0.327. Height diff: 0.069. Shift up by 0.0345.
+    // New Y: -0.2925.
+    <mesh position={[-0.05, -0.2925, 0.1]}>
+      {/* Increased size by 5% from previous step */}
+      <planeGeometry args={[0.973, 1.455]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={imageVertexShader}
@@ -1233,8 +1237,14 @@ export default function NoiseCircle() {
       
       // Special case: Index 1 is the "350 degrees" position (Right side)
       // User requested this one to be larger, then "slightly smaller" than previous boost, then "even smaller"
+      // User now requests "Right 150 deg" one to be replaced and Enlarged.
+      // Assuming this refers to Index 1 (Right side) or possibly Index 2 (150 deg). 
+      // Given "Right" context, modifying Index 1.
+      let textureUrl = '/teki_1765704087024.png';
+      
       if (i === 1) {
-        scale = 0.9 + Math.random() * 0.3; // 0.9 to 1.2 (Slightly larger than base, but smaller than previous)
+        scale = 1.1 + Math.random() * 0.3; // Enlarge this specific one (1.1 to 1.4)
+        textureUrl = '/ten_1765788994202.png'; // Use new texture
       }
       
       // Random opacity 0.7 to 1.0
@@ -1256,7 +1266,8 @@ export default function NoiseCircle() {
         position: pos,
         scale,
         opacity,
-        seed: seed + i * 0.5 // Add index offset to ensure desync even if random matches
+        seed: seed + i * 0.5, // Add index offset to ensure desync even if random matches
+        textureUrl
       };
     });
   }, []);
@@ -1272,6 +1283,7 @@ export default function NoiseCircle() {
             scale={config.scale}
             opacity={config.opacity}
             seed={config.seed}
+            textureUrl={config.textureUrl}
           />
         ))}
         <ShaderDonut />
