@@ -816,21 +816,34 @@ void main() {
 
 const ShaderStar = () => {
   const materialRef = useRef(null);
+  const meshRef = useRef(null);
   
   const uniforms = useMemo(() => ({
     uTime: { value: 0 }
   }), []);
 
   useFrame((state) => {
+    const time = state.clock.getElapsedTime();
     if (materialRef.current) {
-      materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
+      materialRef.current.uniforms.uTime.value = time;
+    }
+    
+    // Random wandering animation (Up/Down/Left/Right) - Like the Wave
+    if (meshRef.current) {
+       // Use different frequencies to desync from wave
+       const moveX = Math.sin(time * 0.35) * 0.02 + Math.cos(time * 1.1) * 0.015;
+       const moveY = Math.cos(time * 0.45) * 0.02 + Math.sin(time * 0.75) * 0.015;
+       
+       // Base Position: [-0.139, -0.0415, 0.6]
+       meshRef.current.position.x = -0.139 + moveX;
+       meshRef.current.position.y = -0.0415 + moveY;
     }
   });
 
   return (
     // Position: Star moved to Top Left by 20px -> Moved DOWN 15px -> Moved LEFT 15px
-    // Old x: -0.114. New x: -0.114 - 0.025 = -0.139
-    <mesh position={[-0.139, -0.0415, 0.6]} renderOrder={999}>
+    // Base position handled in useFrame for animation
+    <mesh ref={meshRef} position={[-0.139, -0.0415, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
@@ -1228,9 +1241,9 @@ export default function NoiseCircle() {
     // 5. 240 deg -> DELETED
     const basePositions = [
       [0.28, 0.48, 0.15],   // Top (60 deg) - Unchanged
-      [-0.4, 0.1, 0.14],    // "Ten-sho" (180 deg) moved "Slightly Top Right" (x: -0.5 -> -0.4, y: 0.0 -> 0.1)
+      [-0.434, 0.134, 0.14], // "Ten-sho" (180 deg) moved Top-Left 20px (x: -0.4 -> -0.434, y: 0.1 -> 0.134)
       [-0.25, 0.43, 0.14],  // "Left Center" (135/150 deg) moved to 120 deg (x: -0.25, y: 0.43)
-      [0.20, -0.45, 0.15],  // "Kannon" (260 deg) moved Top-Right 30px (approx 0.05) (x: 0.15->0.20, y: -0.5->-0.45)
+      [0.25, -0.40, 0.15],  // "Kannon" (260 deg) moved Top-Right 30px (x: 0.20->0.25, y: -0.45->-0.40)
     ];
     
     // Pick a random index to be fully opaque (1.0)
