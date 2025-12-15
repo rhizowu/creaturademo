@@ -828,9 +828,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Star moved to Top Left by 20px -> Moved DOWN 15px
-    // Old y: -0.016. New y: -0.016 - 0.0255 = -0.0415
-    <mesh position={[-0.114, -0.0415, 0.6]} renderOrder={999}>
+    // Position: Star moved to Top Left by 20px -> Moved DOWN 15px -> Moved LEFT 15px
+    // Old x: -0.114. New x: -0.114 - 0.025 = -0.139
+    <mesh position={[-0.139, -0.0415, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
@@ -1230,7 +1230,7 @@ export default function NoiseCircle() {
       [0.28, 0.48, 0.15],   // Top (60 deg) - Unchanged
       [-0.4, 0.1, 0.14],    // "Ten-sho" (180 deg) moved "Slightly Top Right" (x: -0.5 -> -0.4, y: 0.0 -> 0.1)
       [-0.25, 0.43, 0.14],  // "Left Center" (135/150 deg) moved to 120 deg (x: -0.25, y: 0.43)
-      [0.15, -0.5, 0.15],   // "Kannon" (260 deg) moved Right 60px (approx 0.1) (x: 0.05 -> 0.15)
+      [0.20, -0.45, 0.15],  // "Kannon" (260 deg) moved Top-Right 30px (approx 0.05) (x: 0.15->0.20, y: -0.5->-0.45)
     ];
     
     // Pick a random index to be fully opaque (1.0)
