@@ -62,18 +62,33 @@ void main() {
 
 const bgVertexShader = `
 varying vec2 vUv;
+varying vec2 vUv_screen;
 void main() {
   vUv = uv;
+  vUv_screen = uv;
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }
 `;
 
 // --- Donut SDF Shader (New) ---
+const donutVertexShader = `
+uniform vec2 uOffset;
+
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  // Apply offset to position the donut at top-right
+  gl_Position = vec4(position.xy + uOffset, 0.0, 1.0);
+}
+`;
+
 const donutFragmentShader = `
 uniform float uTime;
 uniform vec2 uMouse;
 
 varying vec2 vUv;
+varying vec2 vUv_screen;
 
 // Reuse simplex noise
 vec3 permute(vec3 x) { return mod(((x*34.0)+1.0)*x, 289.0); }
@@ -103,40 +118,109 @@ float snoise(vec2 v){
   return 130.0 * dot(m, g);
 }
 
+// HSV to RGB conversion
+vec3 hsv2rgb(vec3 c) {
+  vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+  vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+}
+
 void main() {
     vec2 uv = vUv * 2.0 - 1.0; // -1 to 1
     
-    // Distort UVs for organic bleeding
-    // The distortion changes over time and space
-    float distortion = snoise(uv * 3.0 + uTime * 0.5);
-    vec2 distortedUv = uv + distortion * 0.05;
-
-    // SDF for Ring
-    // length(uv) = distance from center
-    float dist = length(distortedUv);
+    // Ring parameters - huge donut with thickness animation
+    float innerRadius = 0.47; // Huge inner radius (about 300% scale)
     
-    // Ring parameters (radius: 0.225 = middle of 0.15 and 0.3)
-    float radius = 0.225;
-    float thickness = 0.075;
+    // Angle-based thickness modulation (position along the ring)
+    float angle = atan(uv.y, uv.x) / (3.14159 * 2.0); // 0 to 1
+    float angleThicknessWave = sin(angle * 2.0 * 3.14159) * 0.5 + 0.5;
     
-    // SDF calculation: abs(dist - radius) gives distance to the ring's line
+    // Time-based four-stage thickness animation (like Creatura)
+    // Smooth continuous animation with equal intervals
+    float cycleTime = mod(uTime * 1.0, 4.0); // 4-second cycle
+    
+    // Thickness values for each stage
+    float thick1 = 0.1953; // Stage 1: 100px
+    float thick2 = 0.0977; // Stage 2: 50px
+    float thick3 = 0.1953; // Stage 3: 100px
+    float thick4 = 0.0020; // Stage 4: 1px
+    
+    // Smooth transitions between all stages using smoothstep
+    float baseThickness;
+    if (cycleTime < 1.0) {
+        // Stage 1→2: 30px→15px
+        baseThickness = mix(thick1, thick2, smoothstep(0.0, 1.0, cycleTime));
+    } else if (cycleTime < 2.0) {
+        // Stage 2→3: 15px→30px
+        baseThickness = mix(thick2, thick3, smoothstep(1.0, 2.0, cycleTime));
+    } else if (cycleTime < 3.0) {
+        // Stage 3→4: 30px→0.5px
+        baseThickness = mix(thick3, thick4, smoothstep(2.0, 3.0, cycleTime));
+    } else {
+        // Stage 4→1: 0.5px→30px (smooth return)
+        baseThickness = mix(thick4, thick1, smoothstep(3.0, 4.0, cycleTime));
+    }
+    
+    // Apply angle-based modulation to the thickness
+    float outerThickness = baseThickness * (0.3 + angleThicknessWave * 0.7);
+    
+    // ===== LOCAL ENLARGEMENT AT INTERSECTION POINTS =====
+    // Right side intersection: angle ≈ 0.0 (or 1.0)
+    // Top side intersection: angle ≈ 0.25
+    float distToRight = min(abs(angle - 0.0), abs(angle - 1.0));
+    float distToTop = abs(angle - 0.25);
+    
+    // Create smooth falloff cones around these points (±0.01 range)
+    float rightMagnitude = smoothstep(0.01, 0.0, distToRight);
+    float topMagnitude = smoothstep(0.01, 0.0, distToTop);
+    float intersectionMagnitude = max(rightMagnitude, topMagnitude);
+    
+    // Enhance thickness at these specific points (up to 1.2x larger)
+    float localEnlargedThickness = outerThickness * (1.0 + intersectionMagnitude * 0.2);
+    float finalOuterThickness = mix(outerThickness, localEnlargedThickness, intersectionMagnitude);
+    
+    // Calculate radius and thickness for SDF
+    float radius = innerRadius + finalOuterThickness / 2.0;
+    float thickness = finalOuterThickness / 2.0;
+    float softness = 0.08;
+    
+    // Base SDF calculation
+    float dist = length(uv);
     float sdf = abs(dist - radius) - thickness;
     
-    // Blur / Softness
-    // We vary the softness based on noise to create "partial blur"
-    float blurNoise = snoise(uv * 10.0 + uTime);
-    float softness = 0.01 + smoothstep(-1.0, 1.0, blurNoise) * 0.15; // Vary between sharp (0.01) and blurry (0.16)
+    // Create smooth edge for the main shape
+    float baseAlpha = 1.0 - smoothstep(0.0, softness, sdf);
     
-    // Render shape
-    // smoothstep from softness to 0.0 creates the alpha mask
-    float alpha = 1.0 - smoothstep(0.0, softness, sdf);
+    // Calculate edge distance for rainbow coloring
+    // Normalize SDF to 0-1 range for the edge area
+    float edgeDistance = smoothstep(-softness, softness, sdf);
     
-    // Inner fade (optional, to make it look more ink-like)
-    // float innerGlow = smoothstep(0.5, 0.0, sdf);
+    // Combine distance and angle for hue variation
+    // When close to edge (sdf near -softness to softness), apply rainbow
+    // Rotate 180 degrees so red appears at opposite diagonal (12px circle edge)
+    float hueShift = (angle + 0.5) + edgeDistance * 0.3;
     
-    vec3 color = vec3(0.1); // Dark grey/black
+    // Add noise for a rough, grainy texture at the edges
+    float edgeNoise = snoise(uv * 200.0 + vec2(uTime * 0.5)) * 0.15;
     
-    gl_FragColor = vec4(color, alpha);
+    // Create rainbow effect at the edges with more vibrant, warm colors
+    // Higher brightness (0.93) for hotter appearance, saturation at 1.0 for vivid colors
+    vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.93 + edgeNoise * 0.15));
+    
+    // Stage 4 color adjustment: keep rainbow colors but make transparent
+    float alphaMultiplier = 1.0;
+    if (cycleTime >= 3.0 && cycleTime < 4.0) {
+        // Keep the rainbow color, only adjust transparency
+        alphaMultiplier = 0.93; // Extremely thin/transparent
+    }
+    
+    // Blend: solid dark in center, rainbow at edges
+    vec3 finalColor = mix(vec3(0.1), rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
+    
+    // Apply alpha with Stage 4 adjustment
+    float alpha = baseAlpha * alphaMultiplier;
+    
+    gl_FragColor = vec4(finalColor, alpha);
 }
 `;
 
@@ -145,7 +229,7 @@ const NoiseBackground = () => {
   const uniforms = useMemo(() => ({
       uTime: { value: 0 },
       uMouse: { value: new Vector2(9999, 9999) },
-      uGrainStrength: { value: 0.5 } 
+      uGrainStrength: { value: 0.9 } 
   }), []);
 
   useFrame((state) => {
@@ -171,23 +255,42 @@ const NoiseBackground = () => {
 
 const ShaderDonut = () => {
   const materialRef = useRef(null);
+  const meshRef = useRef(null);
+  
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
-    uMouse: { value: new Vector2(0, 0) }
+    uMouse: { value: new Vector2(0, 0) },
+    uOffset: { value: new Vector2(0.6, 0.6) }  // Position at top-right
   }), []);
 
   useFrame((state) => {
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value = state.clock.getElapsedTime();
     }
+    
+    // Apply jerky movement with small range to uOffset
+    if (materialRef.current) {
+      const time = state.clock.getElapsedTime();
+      
+      // Create stepped/jerky movement by quantizing time, then add small variations
+      const stepTime = Math.floor(time * 2) * 0.5; // Updates every 0.5 seconds
+      const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
+      const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
+      
+      // Base position at top-right + small jerky offset
+      const offsetX = 0.6 + noiseX;
+      const offsetY = 0.6 + noiseY;
+      
+      materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
+    }
   });
 
   return (
-    <mesh position={[0, 0, 0.1]}>
+    <mesh ref={meshRef} position={[0, 0, 0.1]}>
       <planeGeometry args={[1, 1]} />
       <shaderMaterial
         ref={materialRef}
-        vertexShader={bgVertexShader} // Reusing simple vertex shader
+        vertexShader={donutVertexShader}
         fragmentShader={donutFragmentShader}
         uniforms={uniforms}
         transparent={true}

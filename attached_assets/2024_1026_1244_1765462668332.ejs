@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="jp">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="https://use.typekit.net/rrl3lhx.css">
+<link rel="icon" href="../favicon.png" type="image/png">
+<title>2024_1026_1244_tenomaee_DTSP</title>
+<style>
+shader-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+shader-art canvas {
+  display: block;
+  width: 100%;
+  height: 100vh!important;
+  position: relative;
+  z-index: 19;
+  opacity: 0;
+}
+#webgl canvas {
+    position: relative;
+    z-index: 0;
+}
+.dg.ac {
+  opacity: 0;
+  z-index: 9999!important;
+}
+</style>
+</head>
+<body>
+  <div id="webgl"></div>
+  <% var myData = {date:'2024_1026_1244', up:'2025_0210', map:'https://earth.google.com/web/@35.7813834,139.67294825,5.33569323a,1000d,30y,0h,0t,0r/data=CgRCAggBMigKJgokCiAxUkRkNWI3Nk00YXhjdWV3VGlOc2dVQTRpZHlyaEJLayACOgMKATJCAggASggIwoLsgAYQAQ', tag:'<a href="https://dtsp.site/tag/geometry">#幾何学のジゲン</a>', other:'<a href="https://github.com/shader-art/shader-art" target="_blank">GitHub - shader-art/shader-art: web component that creates a WebGL canvas for running GLSL shaders</a><br><a href="https://www.amazon.co.jp/%E5%B9%BE%E4%BD%95%E5%AD%A6%E3%81%AE%E8%B5%B7%E6%BA%90-%E3%82%A8%E3%83%89%E3%83%A0%E3%83%B3%E3%83%88-%E3%83%95%E3%83%83%E3%82%B5%E3%83%BC%E3%83%AB/dp/4791760344/ref=sr_1_2?crid=11DAOIIYXRTZV&dib=eyJ2IjoiMSJ9.KAxAXGDUXZ2iOaYFRffJ0hwT6ds0kigfNF8OdworPDIoc4-QsiexAv3gNN6hCD4W.zWbVQjhcz54X3m2B3PWJ1nTAmfTtZGXNCGTKI2SOOkY&dib_tag=se&keywords=%E5%B9%BE%E4%BD%95%E5%AD%A6%E3%81%AE%E8%B5%B7%E6%BA%90+%E9%9D%92%E5%9C%9F%E7%A4%BE&qid=1727155158&sprefix=%E5%B9%BE%E4%BD%95%E5%AD%A6%E3%81%AE%E8%B5%B7%E6%BA%90%2Caps%2C607&sr=8-2" target="_blank">幾何学の起源 エドムント・フッサール, ジャック・デリダ 著,田島節夫, 矢島忠夫, 鈴木修一 訳</a><br>200-201p 5、日常生活のなかでの実践の必然性である一個の必然性によって、たとえばたわまない線、すべすべした表面、等々、ある種の形態および変形過程が、知覚され、復元され、しだいに完全にされることができた、ということ。形態論的な、すなわち前幾何学的なあらゆる想定は、つるつるした表面、多かれ少なかれごつごつした側面、線あるいは角、等々のような、感性的直観の質的漸進性にしたがって実施される。このことは、曖昧な形態論的類型の厳密かつ一義的な確定を禁ずるものではない。『起源』なかで、フッサールは、精密性の出現以前に、「事実的なものから始まる変更の方法によって、本質的なかたちが認識できるようになるだろう」（『起源』300頁）、といささか謎めいたことをカッコの中で書いている。この指摘の意味は、『イデーエンⅠ』および『危機』から、よりよく解明される。想像変更によって、ひとは、精密ではないが純粋な形態論的類型、たとえば「円」という幾何学的な理念性がその下に構築される「円いもの」を獲得することができる。これは「下部構築」の操作であり、この観念が、『危機』のなかでもまた捉えなおされる。しかし「円いもの」という類型は、それにもかかわらず、すでに、ある種の理念性を賦与されている。それは、知覚のなかで多かれ少なかれそれに対応している多様な自然的形態とは混同されない。想像的思念だけが、その前幾何学的純粋性においてそれに到達することができる。しかしこの純粋な理念性は感性的なものの秩序に属するものであり、これは、それ自身としては、感性的ないし想像的直観性から解放されている純粋な幾何学的理念性から慎重に区別するべきである。純粋な形態論的類型を私に引き渡すのは想像であり、「想像はただ、感性的な形態をこれまた感性的な形態に変えうるにすぎない」。純粋な感性的理念性はそれゆえ、フッサールにしたがえば、前数学的水準に位置づけられる。このようにして純粋数学は、ひとたび構成されてしまえば、フッサールにおいては明確な術語的意味を観念である「悟性」にしか、すなわち、同質の二つの能力としての想像および感性から同時に開放されているがゆえに、いずれにせよ、デカルト的主知主義の意味で考えることのできる活動にしか近づきえないものとなるであろう。『危機』のなかには、この問題に非常によく照明を与え、フッサールの他のテキストには見つかりそうもない的確な内容を持つ数行にわたって、こう書かれている。「この直感的な環境世界において、われわれは単に空間的な形態だけに抽象の目を向けることによって、『物体』を経験する。それは幾何学的、理念的な立体ではなくて、われわれが現実に経験するまさにあの物体であり、現実の経験の内容をなす内容をもった物体である。われわれはどんなに勝手に、想像によって物体に対する考えを変えようとしても、こうして得られるある意味で『理念的』な、自由な可能性は、決して幾何学的に理念的な可能性ではない。すなわち、『純粋な』立体、『純粋な』直線、『純粋な』平面、『純粋な』形態、さらに『純粋な』形態として経過する運動やその変容といった、理念的空間に描き込まれる幾何学的に『純粋な』諸形態ではない。ゆえに幾何学的空間とは、およそ想像された空間を意味しない。」'}; %>
+  <%- include assets/control.ejs {myData} %>
+</body>
+<script id="v-shader" type="x-shader/x-vertex">
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+</script>
+
+<script id="f-shader" type="x-shader/x-fragment">
+  #define R_LUMINANCE 0.298912
+  #define G_LUMINANCE 0.586611
+  #define B_LUMINANCE 0.114478
+  
+    varying vec2 vUv;
+    uniform sampler2D uTexture;
+    uniform float u_shift;
+    void main() {
+  
+      float shift = u_shift * .01;
+  
+      float r = texture2D( uTexture, vUv + vec2( shift, 0.0 ) ).r;
+      float g = texture2D( uTexture, vUv - vec2( shift, 0.0 ) ).g;
+      float b = texture2D( uTexture, vUv + vec2( shift, 0.0 ) ).b;
+      float a = texture2D( uTexture, vUv ).a;
+    
+      vec4 color = vec4( r, g, b, a );
+      //vec4 color = texture2D( uTexture, vUv ).rgba; 
+        //gl_FragColor = vec4( color, 1.0 );
+        gl_FragColor = color;
+  
+        //if ( gl_FragColor.a < 0.5 ) discard;
+  
+    }
+</script>
+<shader-art autoplay>
+  <uniform type="float" name="scale" value=".9" min="0.1" max="4" step="0.01" />
+  <uniform type="float" name="ax" value="10.68" min="1" max="15" step=".01" />
+  <uniform type="float" name="ay" value="7" min="1" max="15" step=".01" />
+  <uniform type="float" name="az" value="9" min="1" max="15" step=".01" />
+  <uniform type="float" name="aw" value="13" min="1" max="15" step=".01" />
+  <uniform type="float" name="bx" value=".71" min="-1" max="1" step="0.01" />
+  <uniform type="float" name="by" value="1" min="-1" max="1" step="0.01" />
+  <uniform type="color" name="color1" value="#00ff3f" />
+  <uniform type="color" name="color2" value="#ff0000" />
+  <uniform type="color" name="color3" value="#dba7cf" />
+  <uniform type="color" name="color4" value="#666666" />
+  
+  <script type="buffer" name="position" data-size="2">
+    [-1, 1, -1,-1, 1,1, 1, 1, -1,-1, 1,-1]
+  </script>
+  <script type="buffer" name="uv" data-size="2">
+    [ 0, 0,  0, 1, 1,0, 1, 0,  0, 1, 1, 1]
+  </script>
+  
+  <script type="vert">
+    precision highp float;
+    attribute vec4 position;
+    attribute vec2 uv;
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = position;
+    }
+  </script>
+  <script type="frag">
+    precision highp float;
+    varying vec2 vUv;
+    uniform float time;
+    uniform float scale;
+    uniform vec2 resolution;
+    uniform vec3 color1, color2, color3, color4;
+    uniform int numOctaves;
+    const float PI = 3.141592654;
+    uniform float ax, ay, az, aw;
+    uniform float bx, by;
+    
+    // just a bunch of sin & cos to generate an interesting pattern
+    float cheapNoise(vec3 stp) {
+      vec3 p = vec3(stp.st, stp.p);
+      vec4 a = vec4(ax, ay, az, aw);
+      return mix(
+        sin(p.z + p.x * a.x + cos(p.x * a.x - p.z)) * 
+        cos(p.z + p.y * a.y + cos(p.y * a.x + p.z)),
+        sin(1. + p.x * a.z + p.z + cos(p.y * a.w - p.z)) * 
+        cos(1. + p.y * a.w + p.z + cos(p.x * a.x + p.z)), 
+        .436
+      );
+    }
+    
+    void main() {
+      
+      vec2 aR = vec2(resolution.x/resolution.y, 1.);
+      vec2 st = vUv * aR * scale;
+      float S = sin(time * .015);
+      float C = cos(time * .005);
+      vec2 v1 = vec2(cheapNoise(vec3(st, 2.)), cheapNoise(vec3(st, 1.)));
+      vec2 v2 = vec2(
+        cheapNoise(vec3(st + bx*v1 + vec2(C * 1.7, S * 9.2), 0.15 * time)),
+        cheapNoise(vec3(st + by*v1 + vec2(S * 8.3, C * 2.8), 0.126 * time))
+      );
+      float n = .5 + .5 * cheapNoise(vec3(st + v2, 0.));
+      
+      vec3 color = mix(color1,
+        color2,
+        clamp((n*n)*8.,0.0,1.0));
+
+      color = mix(color,
+        color3,
+        clamp(length(v1),0.0,1.0));
+
+      color = mix(color,
+                color4,
+                clamp(length(v2.x),0.0,1.0));
+      
+      //       color *= n * n * n + .6  * n * n + .5 * n;
+      color /= n*n + n * 7.;
+      gl_FragColor = vec4(color,1.);
+    }
+  </script>
+</shader-art>
+
+<script type="module" src="./app_2024_1026_1244.js" defer></script>
+<script type="module" src="../other/shader-art.js" defer></script>
+
+</html>
