@@ -883,7 +883,7 @@ const ShaderDonut = () => {
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
     uMouse: { value: new Vector2(0, 0) },
-    uOffset: { value: new Vector2(0.6124, 0.6124) }  // Position at top-right (moved 30px left-down)
+    uOffset: { value: new Vector2(0.0, 0.866) }  // Position at 90 degrees (Top)
   }), []);
 
   useFrame((state) => {
@@ -900,9 +900,9 @@ const ShaderDonut = () => {
       const noiseX = Math.sin(stepTime * 0.5) * 0.02 + Math.sin(stepTime * 0.3 + 2.0) * 0.015;
       const noiseY = Math.cos(stepTime * 0.4) * 0.02 + Math.cos(stepTime * 0.25 + 1.5) * 0.015;
       
-      // Base position at top-right (moved 30px left-down) + small jerky offset
-      const offsetX = 0.6124 + noiseX;
-      const offsetY = 0.6124 + noiseY;
+      // Base position at 90 degrees (Top) + small jerky offset
+      const offsetX = 0.0 + noiseX;
+      const offsetY = 0.866 + noiseY;
       
       materialRef.current.uniforms.uOffset.value.set(offsetX, offsetY);
     }
