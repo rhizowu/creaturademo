@@ -828,12 +828,11 @@ const ShaderStar = () => {
       materialRef.current.uniforms.uTime.value = time;
     }
     
-    // Random wandering animation (Up/Down/Left/Right) - Narrower range and jerky
+    // Smooth wandering animation (Up/Down/Left/Right)
     if (meshRef.current) {
-       // Create stepped/jerky movement by quantizing time
-       const stepTime = Math.floor(time * 2) * 0.5; // Updates every 0.5 seconds
-       const moveX = Math.sin(stepTime * 0.4) * 0.008 + Math.cos(stepTime * 0.7) * 0.006;
-       const moveY = Math.cos(stepTime * 0.5) * 0.008 + Math.sin(stepTime * 0.6) * 0.006;
+       // Use smooth sine/cosine waves for smoother movement
+       const moveX = Math.sin(time * 0.25) * 0.008 + Math.cos(time * 0.35) * 0.006;
+       const moveY = Math.cos(time * 0.28) * 0.008 + Math.sin(time * 0.32) * 0.006;
        
        // Base Position: [-0.139, -0.0415, 0.6]
        meshRef.current.position.x = -0.139 + moveX;
@@ -844,9 +843,10 @@ const ShaderStar = () => {
   return (
     // Position: Star moved to Top Left by 20px -> Moved DOWN 15px -> Moved LEFT 15px
     // Base position handled in useFrame for animation
+    // Size: 15% shrink from 1.0 -> 0.85
     <mesh ref={meshRef} position={[-0.139, -0.0415, 0.6]} renderOrder={999}>
-      {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
-      <planeGeometry args={[1.0, 1.0]} />
+      {/* Shrunken 15% from 1.0 to 0.85 */}
+      <planeGeometry args={[0.85, 0.85]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={starVertexShader}
@@ -1367,9 +1367,9 @@ export default function NoiseCircle() {
     // 4. Kannon (260 deg -> Moved Right)
     // 5. 240 deg -> DELETED
     const basePositions = [
-      [0.28, 0.48, 0.15],   // Top (60 deg) - Unchanged
+      [0.348, 0.430, 0.15],   // "Teki" (的中) moved right-down 35px (x: 0.28 + 0.068 = 0.348, y: 0.48 - 0.050 = 0.430)
       [-0.434, 0.134, 0.14], // "Ten-sho" (180 deg) moved Top-Left 20px (x: -0.4 -> -0.434, y: 0.1 -> 0.134)
-      [-0.308, 0.412, 0.14],  // "Kami" moved to 134 deg, then right-up 30px (x: -0.347 + 0.039 = -0.308, y: 0.360 + 0.052 = 0.412)
+      [-0.308, 0.466, 0.14],  // "Kami" moved up 40px (x: -0.308, y: 0.412 + 0.054 = 0.466)
       [0.25, -0.40, 0.15],  // "Kannon" (260 deg) moved Top-Right 30px (x: 0.20->0.25, y: -0.45->-0.40)
     ];
     
