@@ -1086,8 +1086,10 @@ void main() {
     float sand = snoise(uv * 150.0 + vec2(timeStep * 10.0)); 
     
     // 2. Region Mask (Where to apply the effect)
-    // Start applying from x=0.2, fully active by x=0.9
-    float effectRegion = smoothstep(0.2, 0.95, vUv.x);
+    // User request: "Flip transparency effect horizontally"
+    // Previously: smoothstep(0.2, 0.95, vUv.x) -> Strong on Right
+    // Now: Strong on Left (since wave moved to Right side, "inner" is Left)
+    float effectRegion = smoothstep(0.8, 0.05, vUv.x);
     
     // 3. Modulate Alpha based on texture
     // Instead of cellular holes, we want a rough, scratchy surface.
@@ -1131,7 +1133,7 @@ const ShaderWave = () => {
     // Random wandering animation (Up/Down/Left/Right)
     if (meshRef.current) {
        // Combine multiple sine waves for organic random-looking movement
-       // X axis: Base -0.51 
+       // X axis: Base 0.51 (Right side)
        // Increased amplitude significantly (0.005 -> 0.02, 0.002 -> 0.01)
        const moveX = Math.sin(time * 0.4) * 0.02 + Math.cos(time * 0.9) * 0.01;
        
@@ -1139,15 +1141,15 @@ const ShaderWave = () => {
        // Increased amplitude significantly (0.005 -> 0.02, 0.002 -> 0.01)
        const moveY = Math.cos(time * 0.5) * 0.02 + Math.sin(time * 0.8) * 0.01;
        
-       meshRef.current.position.x = -0.51 + moveX;
+       meshRef.current.position.x = 0.51 + moveX;
        meshRef.current.position.y = 0.0 + moveY;
     }
   });
 
-  // Position: 180 degrees left of circle (x negative)
-  // Moved slightly right (-0.51 instead of -0.55) to show more of the wave shape
+  // Position: 360 degrees (0 degrees) right of circle (x positive)
+  // Moved to 0.51
   return (
-    <mesh ref={meshRef} position={[-0.51, 0, 0.05]} rotation={[0, 0, 0]}>
+    <mesh ref={meshRef} position={[0.51, 0, 0.05]} rotation={[0, 0, 0]}>
       {/* Increased size by 20% (0.6 -> 0.72) */}
       <planeGeometry args={[0.72, 0.72]} />
       <shaderMaterial
@@ -1224,9 +1226,9 @@ export default function NoiseCircle() {
     // Moving this item to Right side avoids the donut.
     const basePositions = [
       [0.28, 0.48, 0.15],   // Top (Moved from 95 deg to 60 deg: x=0.28, y=0.48)
-      [0.45, 0.0, 0.14],    // "Top Right" moved to 350 deg -> Then moved Left-Up
+      [-0.5, 0.0, 0.14],    // "Ten-sho" moved to 180 deg (Left Center)
       [-0.52, 0.3, 0.14],   // "Left Center" (180 deg) moved to 150 deg (Top Left side)
-      [0.35, -0.5, 0.15],   // Bottom Right
+      [-0.15, -0.5, 0.15],  // "300 deg" moved to 260 deg (Bottom Left: x=-0.15, y=-0.5)
       [-0.45, -0.45, 0.15]  // Bottom Left
     ];
     
@@ -1237,16 +1239,17 @@ export default function NoiseCircle() {
       // Random scale +/- 30% (0.7 to 1.3)
       let scale = 0.7 + Math.random() * 0.6;
       
-      // Special case: Index 1 is the "350 degrees" position (Right side)
-      // User requested this one to be larger, then "slightly smaller" than previous boost, then "even smaller"
-      // User now requests "Right 150 deg" one to be replaced and Enlarged.
-      // Assuming this refers to Index 1 (Right side) or possibly Index 2 (150 deg). 
-      // Given "Right" context, modifying Index 1.
       let textureUrl = '/teki_1765704087024.png';
       
+      // Index 1: "Ten-sho" (Moved to 180 deg)
       if (i === 1) {
-        scale = 1.1 + Math.random() * 0.3; // Enlarge this specific one (1.1 to 1.4)
-        textureUrl = '/ten_1765788994202.png'; // Use new texture
+        scale = 1.1 + Math.random() * 0.3; 
+        textureUrl = '/ten_1765788994202.png'; 
+      }
+
+      // Index 3: "300 deg" moved to 260 deg. Replace texture.
+      if (i === 3) {
+         textureUrl = '/kan_1765790272413.png';
       }
       
       // Random opacity 0.7 to 1.0
