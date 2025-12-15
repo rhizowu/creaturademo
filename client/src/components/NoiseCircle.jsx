@@ -828,10 +828,9 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Star moved to Top Left by 20px
-    // Old x: -0.08. New x: -0.08 - 0.034 = -0.114
-    // Old y: -0.05. New y: -0.05 + 0.034 = -0.016
-    <mesh position={[-0.114, -0.016, 0.6]} renderOrder={999}>
+    // Position: Star moved to Top Left by 20px -> Moved DOWN 15px
+    // Old y: -0.016. New y: -0.016 - 0.0255 = -0.0415
+    <mesh position={[-0.114, -0.0415, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
@@ -1199,9 +1198,13 @@ const ImageDisplay = () => {
 
   return (
     // Position: [0.0, -0.2925, 0.1] -> Moved left 15px (0.0 -> -0.025)
-    <mesh position={[-0.025, -0.2925, 0.1]}>
+    // Scale UP 5% while maintaining bottom.
+    // Current Scale: [0.973, 1.455]. New Scale: [1.02165, 1.52775]
+    // Height Diff: 0.07275. Shift Y UP by 0.036375.
+    // Old Y: -0.2925. New Y: -0.256125
+    <mesh position={[-0.025, -0.256125, 0.1]}>
       {/* Increased size by 5% from previous step */}
-      <planeGeometry args={[0.973, 1.455]} />
+      <planeGeometry args={[1.02165, 1.52775]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={imageVertexShader}
