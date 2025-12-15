@@ -1203,10 +1203,36 @@ void main() {
     if (baseAlpha < 0.01 && glowAlpha < 0.01) discard;
     
     // Very dark, nearly pure black color
-    vec3 baseColor = vec3(3.0/255.0, 4.0/255.0, 6.0/255.0); // Much closer to pure black
+    vec3 baseColor = vec3(1.0/255.0, 2.0/255.0, 4.0/255.0); // Even closer to pure black
     
     // Dark glow color (muted, dim light)
     vec3 glowColor = vec3(60.0/255.0, 80.0/255.0, 110.0/255.0); // Dark blue glow, not cyan
+    
+    // Chromatic Aberration effect on glow
+    float ca_offset = 0.02 * (sin(uTime * 2.0) * 0.5 + 0.5); // Animate CA intensity
+    vec2 uv_r = uv + vec2(ca_offset, ca_offset);
+    vec2 uv_g = uv;
+    vec2 uv_b = uv - vec2(ca_offset, ca_offset);
+    
+    // Recalculate glow for each channel with slight offset
+    float dist_r = length(uv_r);
+    float dist_g = length(uv_g);
+    float dist_b = length(uv_b);
+    
+    float glowRadius_r = radius + breathing + ca_offset * 0.5;
+    float glowRadius_g = radius + breathing;
+    float glowRadius_b = radius + breathing - ca_offset * 0.5;
+    
+    float glow_r = (1.0 - smoothstep(-0.08, glowSoftness, dist_r - glowRadius_r)) * 0.65;
+    float glow_g = (1.0 - smoothstep(-0.08, glowSoftness, dist_g - glowRadius_g)) * 0.65;
+    float glow_b = (1.0 - smoothstep(-0.08, glowSoftness, dist_b - glowRadius_b)) * 0.65;
+    
+    // Separate glow colors for CA effect
+    vec3 glowColor_r = vec3(glowColor.r, 0.0, 0.0);
+    vec3 glowColor_g = vec3(0.0, glowColor.g, 0.0);
+    vec3 glowColor_b = vec3(0.0, 0.0, glowColor.b);
+    
+    vec3 caGlow = glowColor_r * glow_r + glowColor_g * glow_g + glowColor_b * glow_b;
     
     // Add film grain
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
@@ -1218,10 +1244,10 @@ void main() {
     baseColor = mix(baseColor, noiseLayer, 0.15);
     
     // Blend glow and base
-    vec3 finalColor = mix(baseColor, glowColor, glowAlpha);
-    float finalAlpha = mix(baseAlpha, glowAlpha, glowAlpha * 0.6) * 0.95;
+    vec3 finalColor = baseColor + caGlow; // Add CA glow on top
+    float finalAlpha = max(baseAlpha * 0.95, max(glow_r, max(glow_g, glow_b)));
     
-    gl_FragColor = vec4(finalColor, max(baseAlpha * 0.95, finalAlpha));
+    gl_FragColor = vec4(finalColor, finalAlpha);
 }
 `;
 
