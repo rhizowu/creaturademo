@@ -1037,14 +1037,6 @@ void main() {
     // Union of 3 lines (min distance)
     float sdf = min(d1, min(d2, d3));
     
-    // Shadow Calculation
-    // Create a shadow slightly offset or just wider than the line
-    float shadowThickness = safeThickness + 0.02; // Shadow extends 0.02 beyond line
-    float shadowSoftness = 0.05;
-    float shadowAlpha = 1.0 - smoothstep(safeThickness, shadowThickness + shadowSoftness, sdf);
-    // Reduce shadow intensity (0.3 opacity)
-    shadowAlpha *= 0.3; 
-    
     // Blur effect: Increased softness from 0.02 to 0.06
     float softness = 0.06;
     
@@ -1064,33 +1056,20 @@ void main() {
     vec3 rainbowColor = hsv2rgb(vec3(hueShift + edgeNoise * 0.2, 1.0, 0.93 + edgeNoise * 0.15));
     
     // Blend: dark center, rainbow edges
-    // User requested "Same color as circle" (White)
-    vec3 centerColor = vec3(1.0); // White
-    // Use white instead of rainbow for consistency
-    vec3 mainColor = vec3(1.0); 
-    vec3 shadowColor = vec3(0.0); // Black shadow
+    // User requested "Same color as donut" (Navy Blue #2e415c)
+    // RGB: 46, 65, 92 -> normalized: 0.18, 0.25, 0.36
+    vec3 centerColor = vec3(46.0/255.0, 65.0/255.0, 92.0/255.0); 
+    
+    vec3 finalColor = mix(centerColor, rainbowColor, edgeDistance * (1.0 - baseAlpha) * 1.0);
     
     // Film Grain
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
-    mainColor += vec3(filmGrain * 0.05);
+    finalColor += vec3(filmGrain * 0.05);
     
     // Overlay Noise
     float overlayNoise = snoise(uv * 800.0 + uTime * 5.0);
     vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5);
-    mainColor = blendOverlay(mainColor, noiseLayer);
-    
-    // Composite Shadow and Main Shape
-    // If baseAlpha > 0, we show mainColor.
-    // If baseAlpha is low/0 but shadowAlpha > 0, we show shadowColor.
-    
-    // Mix shadow and main
-    vec3 finalColor = mix(shadowColor, mainColor, baseAlpha);
-    
-    // Final Alpha: Max of baseAlpha and shadowAlpha (blended)
-    // Actually, we want: (mainColor * baseAlpha) + (shadowColor * shadowAlpha * (1-baseAlpha))
-    // But simplified: use the max alpha for shape, and mix colors
-    
-    float combinedAlpha = max(baseAlpha, shadowAlpha);
+    finalColor = blendOverlay(finalColor, noiseLayer);
     
     // Overall transparency
     float globalOpacity = 0.85;
@@ -1126,7 +1105,7 @@ void main() {
     float finalMod = mix(textureMod, 1.0, 1.0 - effectRegion); 
     
     // Apply Global Opacity
-    float finalAlpha = combinedAlpha * globalOpacity * finalMod;
+    float finalAlpha = baseAlpha * globalOpacity * finalMod;
 
     // Discard only if completely invisible
     if (finalAlpha < 0.01) discard;
