@@ -1178,7 +1178,7 @@ const ImageDisplay = () => {
     const loader = new TextureLoader();
     // Load main image
     loader.load(
-      '/ikuko_nagao_3_1765703638873.png',
+      '/ikuko_nagao_1765788435867.png',
       (texture) => {
         if (uniformsRef.current) {
           uniformsRef.current.uTexture.value = texture;
