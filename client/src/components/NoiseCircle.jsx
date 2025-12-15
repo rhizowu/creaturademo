@@ -1197,8 +1197,8 @@ const ImageDisplay = () => {
   }, []);
 
   return (
-    // Position: [-0.05, -0.2925, 0.1] -> Moved right 30px (-0.05 -> 0.0)
-    <mesh position={[0.0, -0.2925, 0.1]}>
+    // Position: [0.0, -0.2925, 0.1] -> Moved left 15px (0.0 -> -0.025)
+    <mesh position={[-0.025, -0.2925, 0.1]}>
       {/* Increased size by 5% from previous step */}
       <planeGeometry args={[0.973, 1.455]} />
       <shaderMaterial
