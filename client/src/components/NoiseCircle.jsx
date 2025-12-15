@@ -828,9 +828,10 @@ const ShaderStar = () => {
   });
 
   return (
-    // Position: Star moved to Woman's Left Shoulder position -> Moved Right 100px
-    // Old x: -0.25. New x: -0.25 + 0.17 = -0.08
-    <mesh position={[-0.08, -0.05, 0.6]} renderOrder={999}>
+    // Position: Star moved to Top Left by 20px
+    // Old x: -0.08. New x: -0.08 - 0.034 = -0.114
+    // Old y: -0.05. New y: -0.05 + 0.034 = -0.016
+    <mesh position={[-0.114, -0.016, 0.6]} renderOrder={999}>
       {/* Increased plane size from 0.4 to 1.0 to prevent clipping the star shape */}
       <planeGeometry args={[1.0, 1.0]} />
       <shaderMaterial
