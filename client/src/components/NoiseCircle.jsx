@@ -828,11 +828,12 @@ const ShaderStar = () => {
       materialRef.current.uniforms.uTime.value = time;
     }
     
-    // Random wandering animation (Up/Down/Left/Right) - Like the Wave
+    // Random wandering animation (Up/Down/Left/Right) - Narrower range and jerky
     if (meshRef.current) {
-       // Use different frequencies to desync from wave
-       const moveX = Math.sin(time * 0.35) * 0.02 + Math.cos(time * 1.1) * 0.015;
-       const moveY = Math.cos(time * 0.45) * 0.02 + Math.sin(time * 0.75) * 0.015;
+       // Create stepped/jerky movement by quantizing time
+       const stepTime = Math.floor(time * 2) * 0.5; // Updates every 0.5 seconds
+       const moveX = Math.sin(stepTime * 0.4) * 0.008 + Math.cos(stepTime * 0.7) * 0.006;
+       const moveY = Math.cos(stepTime * 0.5) * 0.008 + Math.sin(stepTime * 0.6) * 0.006;
        
        // Base Position: [-0.139, -0.0415, 0.6]
        meshRef.current.position.x = -0.139 + moveX;
@@ -1255,12 +1256,19 @@ export default function NoiseCircle() {
       
       let textureUrl = '/teki_1765704087024.png';
       
+      // Index 0: "Teki" (的中)
+      // User request: Change to new image
+      if (i === 0) {
+        scale = 0.7 + Math.random() * 0.6;
+        textureUrl = '/teki_1765791687506.png'; 
+      }
+
       // Index 1: "Ten-sho" 
-      // User request: "Enlarge 15%"
+      // User request: "Enlarge 15%" and change to new image
       // Previous scale base: 1.1. New base: 1.1 * 1.15 = 1.265.
       if (i === 1) {
         scale = 1.265 + Math.random() * 0.3; 
-        textureUrl = '/ten_1765788994202.png'; 
+        textureUrl = '/ten_1765791687506.png'; 
       }
 
       // Index 3: "Kannon" (kan_...png)
