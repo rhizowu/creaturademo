@@ -1179,33 +1179,46 @@ void main() {
     float dist = length(uv);
     
     // Circle radius
-    float radius = 0.4; // Smaller than donut (0.6)
+    float radius = 0.4;
     
     // Edge distance (for blur/feather)
     float edgeDist = dist - radius;
     
     // Enhanced blur: increased softness for more blur/smudge
-    float softness = 0.15; // Increased for more blur
+    float softness = 0.15;
     
     // Create smooth edge
     float baseAlpha = 1.0 - smoothstep(0.0, softness, edgeDist);
     
-    // Discard if too transparent
-    if (baseAlpha < 0.01) discard;
+    // Glow effect: Create a halo around the circle edge
+    float glowRadius = radius + 0.12;
+    float glowEdgeDist = dist - glowRadius;
+    float glowSoftness = 0.25; // Softer glow falloff
+    float glowAlpha = (1.0 - smoothstep(-0.05, glowSoftness, glowEdgeDist)) * 0.6;
     
-    // Navy Blue color (same as donut)
-    vec3 color = vec3(46.0/255.0, 65.0/255.0, 92.0/255.0);
+    // Discard if completely transparent
+    if (baseAlpha < 0.01 && glowAlpha < 0.01) discard;
+    
+    // Darker Navy Blue color
+    vec3 baseColor = vec3(30.0/255.0, 45.0/255.0, 65.0/255.0); // Darker
+    
+    // Glow color (lighter, more luminous)
+    vec3 glowColor = vec3(80.0/255.0, 110.0/255.0, 150.0/255.0); // Light blue glow
     
     // Add film grain
     float filmGrain = snoise(uv * 800.0 + uTime * 3.0) * 0.15;
-    color += vec3(filmGrain * 0.05);
+    baseColor += vec3(filmGrain * 0.03);
     
     // Overlay noise
     float overlayNoise = snoise(uv * 800.0 + uTime * 5.0);
     vec3 noiseLayer = vec3(overlayNoise * 0.2 + 0.5);
-    color = mix(color, noiseLayer, 0.3);
+    baseColor = mix(baseColor, noiseLayer, 0.2);
     
-    gl_FragColor = vec4(color, baseAlpha * 0.9);
+    // Blend glow and base
+    vec3 finalColor = mix(baseColor, glowColor, glowAlpha);
+    float finalAlpha = mix(baseAlpha, glowAlpha, glowAlpha * 0.5) * 0.9;
+    
+    gl_FragColor = vec4(finalColor, max(baseAlpha * 0.9, finalAlpha));
 }
 `;
 
@@ -1223,11 +1236,13 @@ const ShaderCircle = () => {
   });
 
   return (
-    // Position: 225° (bottom-left, cut off)
-    // 225° = x: cos(225°)*0.55 ≈ -0.389, y: sin(225°)*0.55 ≈ -0.389
-    <mesh position={[-0.389, -0.389, 0.05]}>
-      {/* Size: 60% of donut (0.6 * 0.6 = 0.36) */}
-      <planeGeometry args={[0.36, 0.36]} />
+    // Position: 225° moved right 100px, down 15px
+    // 225° base: x: cos(225°)*0.55 ≈ -0.389, y: sin(225°)*0.55 ≈ -0.389
+    // Move right 100px (≈0.195), down 15px (≈0.026)
+    // New: x: -0.389 + 0.195 = -0.194, y: -0.389 - 0.026 = -0.415
+    <mesh position={[-0.194, -0.415, 0.05]}>
+      {/* Size: 60% of donut (0.36) enlarged 30% = 0.468 */}
+      <planeGeometry args={[0.468, 0.468]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={circleVertexShader}
